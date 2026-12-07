@@ -6,10 +6,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   // `insidedw.github.io` is a user site, so it is served from the domain root.
   base: '/',
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] })
