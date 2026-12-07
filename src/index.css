@@ -24,6 +24,7 @@ html {
   --active-text: #34442e;
   --cover-card-bg: rgba(255, 255, 255, .86);
   --cover-card-border: rgba(255, 255, 255, .7);
+  --code-surface: #f6f8fa;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,6 +44,7 @@ html {
     --active-text: #d9e7ce;
     --cover-card-bg: rgba(27, 32, 26, .88);
     --cover-card-border: rgba(230, 235, 220, .2);
+    --code-surface: #0d1117;
   }
 }
 

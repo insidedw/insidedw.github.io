@@ -12,6 +12,7 @@ import {
   webLightTheme,
 } from '@fluentui/react-components'
 import Giscus from '@giscus/react'
+import { Highlight, themes } from 'prism-react-renderer'
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useParams } from 'react-router'
 
@@ -19,6 +20,7 @@ const posts = [
   { slug: 'slow-reading', title: '천천히 읽는다는 것에 대하여', category: '생각과 기록', date: '2026.12.07', summary: '한 문장을 오래 곁에 두는 읽기의 감각' },
   { slug: 'morning-walk', title: '아침 산책이 바꾼 하루', category: '일상', date: '2026.12.02', summary: '동네를 걷다 발견한 작고 선명한 것들' },
   { slug: 'small-notes', title: '메모를 오래 남기는 방법', category: '기록의 기술', date: '2026.11.24', summary: '흩어진 생각을 나만의 문장으로 모으기' },
+  { slug: 'json-parse-stringify', title: 'JSON.parse(JSON.stringify(obj)) 의미', category: 'IT / web', date: '2025.08.15', summary: 'JSON 변환을 이용한 깊은 복사의 동작과 주의점', author: '내일은교양왕' },
 ]
 
 const useStyles = makeStyles({
@@ -31,17 +33,19 @@ const useStyles = makeStyles({
     flexDirection: 'column',
   },
   header: {
-    height: '72px',
-    padding: '0 32px',
+    minHeight: '88px',
+    padding: '12px 32px',
     display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottom: '1px solid #e6e7df',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    gap: '7px',
+    borderBottom: '1px solid var(--border-color)',
     backgroundColor: 'var(--surface-bg)',
     position: 'sticky',
     top: 0,
     zIndex: 2,
-    '@media (max-width: 600px)': { padding: '0 18px' },
+    '@media (max-width: 600px)': { padding: '10px 18px', minHeight: '82px' },
   },
   brand: {
     fontSize: '20px',
@@ -54,12 +58,11 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: '22px',
-    '@media (max-width: 600px)': { gap: '4px' },
+    '@media (max-width: 600px)': { gap: '16px' },
   },
   navText: {
     color: 'var(--text-muted)',
     fontSize: '14px',
-    '@media (max-width: 600px)': { display: 'none' },
   },
   layout: { display: 'flex', alignItems: 'stretch', flex: 1 },
   sidebar: {
@@ -184,6 +187,45 @@ const useStyles = makeStyles({
   },
   paragraph: { margin: '0 0 25px' },
   sectionTitle: { display: 'block', margin: '42px 0 16px', color: 'var(--text-main)', fontSize: '28px' },
+  codeBlock: {
+    overflow: 'hidden',
+    margin: '22px 0 28px',
+    border: '1px solid var(--border-color)',
+    borderRadius: '8px',
+    backgroundColor: 'var(--code-surface)',
+    fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
+  },
+  codeHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: '38px',
+    padding: '0 12px',
+    borderBottom: '1px solid var(--border-color)',
+    color: 'var(--text-muted)',
+    fontFamily: 'Arial, sans-serif',
+    fontSize: '12px',
+  },
+  codeBody: {
+    margin: 0,
+    padding: '12px 0',
+    overflowX: 'auto',
+    fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
+    fontSize: '13px',
+    lineHeight: 1.75,
+  },
+  codeLine: { display: 'table-row' },
+  codeNumber: {
+    display: 'table-cell',
+    width: '1%',
+    padding: '0 14px',
+    color: 'var(--text-faint)',
+    textAlign: 'right',
+    userSelect: 'none',
+  },
+  codeContent: { display: 'table-cell', paddingRight: '18px', whiteSpace: 'pre' },
+  codeCopy: { minWidth: 'auto', padding: '0 6px', height: '26px', fontSize: '12px' },
+  codeLabel: { textTransform: 'uppercase', letterSpacing: '.5px' },
   quote: {
     margin: '34px 0',
     padding: '4px 0 4px 22px',
@@ -244,7 +286,7 @@ function App() {
         </header>
         <div className={styles.layout}>
           <aside className={styles.sidebar}>
-            <Text className={styles.sidebarLabel}>ARCHIVE · 2026</Text>
+            <Text className={styles.sidebarLabel}>ARCHIVE · 2025—2026</Text>
             <Text className={styles.mobileListHint}>읽고 싶은 글을 선택하세요</Text>
             <div className={styles.postList}>
               {posts.map((post) => (
@@ -276,6 +318,100 @@ function App() {
 type BlogPost = (typeof posts)[number]
 type PageStyles = ReturnType<typeof useStyles>
 
+function MigratedArticle({ styles, isDark }: { styles: PageStyles; isDark: boolean }) {
+  return (
+    <div className={styles.body}>
+      <p className={styles.paragraph}>
+        객체나 배열을 복사할 때 spread 문법을 쓰면 바깥쪽 컨테이너만 새로 만들어집니다.
+        내부에 중첩된 객체가 있다면 그 객체는 원본과 복사본이 함께 참조할 수 있습니다.
+      </p>
+      <Title2 className={styles.sectionTitle}>얕은 복사와 깊은 복사</Title2>
+      <p className={styles.paragraph}>
+        얕은 복사는 최상위 레벨만 복제하고, 더 안쪽의 참조는 공유합니다. 중첩된 값까지 독립적으로
+        다루려면 깊은 복사가 필요합니다.
+      </p>
+      <CodeBlock styles={styles} isDark={isDark} language="typescript" code={`const original = [{ channel: { name: 'news' } }]
+const shallowCopy = [...original]
+
+shallowCopy[0].channel.name = 'updated'
+// original[0].channel.name도 'updated'가 됩니다.`} />
+      <Title2 className={styles.sectionTitle}>JSON 변환을 이용한 복제</Title2>
+      <p className={styles.paragraph}>
+        JSON으로 표현할 수 있는 단순한 데이터라면 직렬화한 뒤 다시 파싱해 새 객체를 만들 수 있습니다.
+        이 과정에서 원본 객체와의 참조가 분리됩니다.
+      </p>
+      <CodeBlock styles={styles} isDark={isDark} language="typescript" code="const deepCopy = JSON.parse(JSON.stringify(original))" />
+      <blockquote className={styles.quote}>
+        이 방법은 간단하지만, 모든 JavaScript 값을 온전히 보존하는 범용 복사 기능은 아닙니다.
+      </blockquote>
+      <p className={styles.paragraph}>
+        함수나 undefined 같은 값은 JSON 변환 과정에서 빠질 수 있고, Date는 문자열로 바뀝니다.
+        순환 참조가 있는 객체는 직렬화할 수 없습니다. 지원되는 값을 복제하려면 환경에서
+        <code>structuredClone()</code>을 사용할 수 있는지도 확인하세요.
+      </p>
+      <p className={styles.paragraph}>
+        따라서 이 패턴은 데이터가 JSON 형태로 제한되어 있고, 복사할 값이 작다는 점을 알고 있을 때
+        선택하는 편이 좋습니다. 큰 데이터나 복잡한 객체에서는 반복적인 직렬화 비용과 타입 변환을
+        함께 고려해야 합니다.
+      </p>
+    </div>
+  )
+}
+
+function CodeBlock({
+  styles,
+  isDark,
+  language,
+  code,
+}: {
+  styles: PageStyles
+  isDark: boolean
+  language: string
+  code: string
+}) {
+  const [copied, setCopied] = useState(false)
+
+  const copyCode = async () => {
+    await navigator.clipboard.writeText(code)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1800)
+  }
+
+  return (
+    <div className={styles.codeBlock}>
+      <div className={styles.codeHeader}>
+        <span className={styles.codeLabel}>{language}</span>
+        <Button className={styles.codeCopy} appearance="subtle" size="small" onClick={copyCode}>
+          {copied ? '복사됨' : '복사'}
+        </Button>
+      </div>
+      <Highlight theme={isDark ? themes.dracula : themes.github} code={code} language={language}>
+        {({ style, tokens, getLineProps, getTokenProps }) => (
+          <pre className={styles.codeBody} style={{ ...style, backgroundColor: 'transparent' }}>
+            {tokens.map((line, lineIndex) => {
+              const lineProps = getLineProps({ line })
+              return (
+                <div
+                  key={lineIndex}
+                  {...lineProps}
+                  className={`${styles.codeLine} ${lineProps.className ?? ''}`}
+                >
+                  <span className={styles.codeNumber}>{lineIndex + 1}</span>
+                  <span className={styles.codeContent}>
+                    {line.map((token, tokenIndex) => (
+                      <span key={tokenIndex} {...getTokenProps({ token })} />
+                    ))}
+                  </span>
+                </div>
+              )
+            })}
+          </pre>
+        )}
+      </Highlight>
+    </div>
+  )
+}
+
 function PostRoute({ styles, isDark }: { styles: PageStyles; isDark: boolean }) {
   const { slug } = useParams()
   const post = posts.find((item) => item.slug === slug)
@@ -297,8 +433,8 @@ function PostPage({ styles, post, isDark }: { styles: PageStyles; post: BlogPost
             <div className={styles.byline}>
               <Avatar name="김도윤" color="colorful" size={40} />
               <div className={styles.bylineText}>
-                <Text weight="semibold" size={300}>김도윤</Text>
-                <Text className={styles.muted}>{post.date.replaceAll('.', '년 ').replace(/년 (\d+)$/, '월 $1일')} · 김도윤</Text>
+                <Text weight="semibold" size={300}>{'author' in post ? post.author : '김도윤'}</Text>
+                <Text className={styles.muted}>{post.date.replaceAll('.', '년 ').replace(/년 (\d+)$/, '월 $1일')}</Text>
               </div>
             </div>
 
@@ -309,7 +445,9 @@ function PostPage({ styles, post, isDark }: { styles: PageStyles; post: BlogPost
               </Card>
             </div>
 
-            <div className={styles.body}>
+            {post.slug === 'json-parse-stringify' ? (
+              <MigratedArticle styles={styles} isDark={isDark} />
+            ) : <div className={styles.body}>
               <p className={styles.paragraph}>
                 책장을 넘기는 속도는 마음의 속도와 꼭 같지 않습니다. 눈은 다음 문장을 향해 가는데,
                 생각은 방금 읽은 문장에 잠시 머물러 있곤 합니다. 예전에는 그 시간을 낭비라고 여겼습니다.
@@ -338,7 +476,7 @@ function PostPage({ styles, post, isDark }: { styles: PageStyles; post: BlogPost
                 <Badge appearance="outline">일상</Badge>
                 <Badge appearance="outline">기록</Badge>
               </div>
-            </div>
+            </div>}
           </article>
 
           <div className={styles.separator} />
