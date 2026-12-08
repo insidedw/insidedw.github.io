@@ -3,5 +3,9 @@
     "slug": "json-parse-stringify",
     "date": "2025.08.15",
     "updatedAt": "2026-12-08"
+  },
+  {
+    "slug": "git-worktree-background",
+    "date": "2026.12.08"
   }
 ]

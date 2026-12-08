@@ -320,8 +320,8 @@ function App() {
                   to={`/${language}/posts/${post.slug}`}
                   className={({ isActive }) => `${styles.postLink} ${isActive ? styles.postLinkActive : ''}`}
                 >
-                  <Text className={styles.postLinkTitle}>{text.title}</Text>
-                  <Text className={styles.postLinkMeta}>{text.category} · {text.date}</Text>
+                  <Text className={styles.postLinkTitle}>{post.slug === 'git-worktree-background' ? text.worktreeTitle : text.title}</Text>
+                  <Text className={styles.postLinkMeta}>{text.category} · {post.slug === 'git-worktree-background' ? text.worktreeDate : text.date}</Text>
                 </NavLink>
               ))}
             </div>
@@ -372,15 +372,15 @@ function CodeBlock({
   isDark,
   language,
   code,
-  copyLabel,
-  copiedLabel,
+  copyLabel = '복사',
+  copiedLabel = '복사됨',
 }: {
   styles: PageStyles
   isDark: boolean
   language: string
   code: string
-  copyLabel: string
-  copiedLabel: string
+  copyLabel?: string
+  copiedLabel?: string
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -435,26 +435,78 @@ function LanguageHome({ styles, isDark, language, text }: { styles: PageStyles; 
   return <PostPage styles={styles} post={posts[0]} isDark={isDark} language={language} text={text} />
 }
 
+function WorktreeArticle({ styles, isDark, text }: { styles: PageStyles; isDark: boolean; text: LocalizedText }) {
+  return (
+    <div className={styles.body}>
+      <p className={styles.paragraph}>브랜치를 바꿀 때마다 진행 중인 작업을 정리하느라 번거로웠던 적 있나요? 기능을 개발하다가 급한 버그 수정 요청을 받으면, 작업을 커밋하거나 임시 저장(stash)한 뒤 브랜치를 전환하고, 수정이 끝나면 다시 원래 작업으로 돌아오곤 합니다.</p>
+      <p className={styles.paragraph}>Git의 <strong>worktree</strong>는 이런 불편을 줄여주는 기능입니다. 하나의 저장소에서 여러 작업 디렉터리를 만들어 각각 다른 브랜치를 동시에 작업할 수 있습니다.</p>
+
+      <Title2 className={styles.sectionTitle}>브랜치 전환의 번거로움</Title2>
+      <p className={styles.paragraph}>일반적으로 Git 저장소에는 작업 디렉터리가 하나 있습니다. <code>git switch</code>로 브랜치를 바꾸면 그 디렉터리의 파일이 새 브랜치 상태에 맞게 바뀝니다.</p>
+      <CodeBlock styles={styles} code="git switch main" language="bash" isDark={isDark} copyLabel={text.copy} copiedLabel={text.copied} />
+      <p className={styles.paragraph}>작업 중인 변경 사항이 있으면 브랜치 전환이 막히거나, 변경 사항을 임시 저장해 두고 나중에 다시 복원해야 할 수 있습니다. 특히 아직 커밋하기 애매한 작업을 하던 중 다른 일을 처리해야 한다면 번거롭습니다.</p>
+      <p className={styles.paragraph}>예를 들어 기능 개발 중에 긴급한 버그 수정이 들어온 상황을 생각해 봅시다.</p>
+      <ol><li>기능 작업을 커밋하거나 stash에 저장합니다.</li><li><code>main</code> 브랜치로 전환합니다.</li><li>버그를 수정하고 커밋합니다.</li><li>기능 브랜치로 돌아와 작업을 이어갑니다.</li></ol>
+      <p className={styles.paragraph}>이 과정은 익숙해지면 어렵지 않지만, 작업이 자주 끊기면 반복이 귀찮고 실수할 여지도 있습니다.</p>
+
+      <Title2 className={styles.sectionTitle}>Worktree를 사용하면</Title2>
+      <p className={styles.paragraph}>worktree는 하나의 저장소에 여러 작업 디렉터리를 연결합니다. 각 디렉터리에서는 서로 다른 브랜치를 체크아웃할 수 있습니다.</p>
+      <pre className={styles.codeBlock} style={{ padding: '16px', whiteSpace: 'pre', overflowX: 'auto' }}>{'blog/             → main 브랜치\nblog-feature/     → feature 브랜치\nblog-hotfix/      → hotfix 브랜치'}</pre>
+      <p className={styles.paragraph}>기능 작업을 하던 디렉터리는 그대로 두고, 다른 디렉터리에서 버그를 수정하면 됩니다. 디렉터리 사이를 오갈 때 브랜치를 전환하거나 작업을 stash에 넣을 필요가 없습니다.</p>
+
+      <Title2 className={styles.sectionTitle}>Worktree 만들기</Title2>
+      <p className={styles.paragraph}>새 브랜치와 worktree를 한 번에 만들려면 다음처럼 실행합니다.</p>
+      <CodeBlock styles={styles} code="git worktree add -b feature/search ../blog-search main" language="bash" isDark={isDark} copyLabel={text.copy} copiedLabel={text.copied} />
+      <p className={styles.paragraph}>이 명령은 <code>main</code>을 기준으로 <code>feature/search</code> 브랜치를 만들고, <code>../blog-search</code> 디렉터리를 새 worktree로 연결합니다.</p>
+      <p className={styles.paragraph}>이미 존재하는 브랜치에 worktree를 연결할 수도 있습니다.</p>
+      <CodeBlock styles={styles} code="git worktree add ../blog-hotfix hotfix" language="bash" isDark={isDark} copyLabel={text.copy} copiedLabel={text.copied} />
+      <p className={styles.paragraph}>연결된 worktree를 확인하려면 다음 명령을 사용합니다.</p>
+      <CodeBlock styles={styles} code="git worktree list" language="bash" isDark={isDark} copyLabel={text.copy} copiedLabel={text.copied} />
+
+      <Title2 className={styles.sectionTitle}>저장소를 복제하는 것과 무엇이 다를까?</Title2>
+      <p className={styles.paragraph}><code>git clone</code>은 별도의 저장소 복사본을 만듭니다. 반면 worktree는 하나의 저장소가 여러 작업 디렉터리를 관리하도록 합니다.</p>
+      <p className={styles.paragraph}>각 worktree는 파일과 스테이징 영역을 따로 갖지만, 커밋 기록과 같은 저장소 데이터는 공유합니다. 그래서 저장소 전체를 여러 번 복제하지 않고도 브랜치별 작업 공간을 만들 수 있습니다.</p>
+
+      <Title2 className={styles.sectionTitle}>충돌은 생길까?</Title2>
+      <p className={styles.paragraph}>worktree를 사용한다고 병합 충돌이 없어지는 것은 아닙니다. 서로 다른 worktree에서 같은 파일을 수정한 뒤 브랜치를 합치면, Git이 변경 사항을 자동으로 결합하지 못해 충돌이 날 수 있습니다. 이 점은 일반적인 브랜치 작업과 같습니다.</p>
+      <p className={styles.paragraph}>worktree는 작업 디렉터리를 분리해 주지만, 브랜치 변경 사항을 합치는 규칙까지 바꾸지는 않습니다.</p>
+
+      <Title2 className={styles.sectionTitle}>알아둘 점</Title2>
+      <p className={styles.paragraph}>같은 브랜치를 여러 worktree에서 동시에 체크아웃할 수는 없습니다. 브랜치마다 작업 디렉터리 하나를 연결해 사용한다고 생각하면 이해하기 쉽습니다.</p>
+      <p className={styles.paragraph}>worktree를 다 쓴 뒤에는 다음 명령으로 제거할 수 있습니다.</p>
+      <CodeBlock styles={styles} code="git worktree remove ../blog-search" language="bash" isDark={isDark} copyLabel={text.copy} copiedLabel={text.copied} />
+      <p className={styles.paragraph}>제거하기 전에 해당 디렉터리의 변경 사항을 확인하세요. 변경 사항이 남아 있으면 Git이 제거를 거부할 수 있습니다.</p>
+
+      <Title2 className={styles.sectionTitle}>마무리</Title2>
+      <p className={styles.paragraph}>Git worktree는 브랜치 전환 과정에서 작업을 정리하고 다시 복원하는 수고를 줄여줍니다. 기능 개발과 긴급 수정처럼 서로 다른 작업을 동시에 진행해야 할 때 특히 유용합니다.</p>
+      <p className={styles.paragraph}>먼저 <code>git worktree add</code>, <code>git worktree list</code>, <code>git worktree remove</code> 세 명령부터 익혀 보세요. 하나의 저장소에서 여러 브랜치를 각자의 작업 공간으로 다룰 수 있게 됩니다.</p>
+      <div className={styles.tags}><Badge appearance="outline">Git</Badge><Badge appearance="outline">Worktree</Badge><Badge appearance="outline">개발</Badge></div>
+    </div>
+  )
+}
+
 function PostPage({ styles, post, isDark, language, text }: { styles: PageStyles; post: BlogPost; isDark: boolean; language: Language; text: LocalizedText }) {
   return (
     <>
       <div className={styles.content}>
           <article className={styles.article}>
             <Text className={styles.category}>{text.category}</Text>
-            <Title1 className={styles.title}>{text.title}</Title1>
+            <Title1 className={styles.title}>{post.slug === 'git-worktree-background' ? text.worktreeTitle : text.title}</Title1>
             <Text className={styles.dek}>
-              {text.dek}
+              {post.slug === 'git-worktree-background' ? text.worktreeDek : text.dek}
             </Text>
 
             <div className={styles.byline}>
               <Avatar name="떨스데이" color="colorful" size={40} />
               <div className={styles.bylineText}>
                 <Text weight="semibold" size={300}>떨스데이</Text>
-                <Text className={styles.muted}>{text.date}</Text>
+                <Text className={styles.muted}>{post.slug === 'git-worktree-background' ? text.worktreeDate : text.date}</Text>
               </div>
             </div>
 
-            {post.slug === 'json-parse-stringify' ? (
+            {post.slug === 'git-worktree-background' ? (
+              <WorktreeArticle styles={styles} isDark={isDark} text={text} />
+            ) : post.slug === 'json-parse-stringify' ? (
               <MigratedArticle styles={styles} isDark={isDark} text={text} />
             ) : <div className={styles.body}>
               <p className={styles.paragraph}>
