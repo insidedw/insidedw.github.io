@@ -50,4 +50,94 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/json-parse-stringify" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/json-parse-stringify" />
   </url>
+  <url>
+    <loc>https://insidedw.github.io/ko/posts/git-worktree-background</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/en/posts/git-worktree-background</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/zh-cn/posts/git-worktree-background</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/zh-tw/posts/git-worktree-background</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/ja/posts/git-worktree-background</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/git-worktree-background" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/git-worktree-background" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/en/posts/preconnect-keep-alive-cors</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/zh-cn/posts/preconnect-keep-alive-cors</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/zh-tw/posts/preconnect-keep-alive-cors</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/ja/posts/preconnect-keep-alive-cors</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/preconnect-keep-alive-cors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/preconnect-keep-alive-cors" />
+  </url>
 </urlset>
