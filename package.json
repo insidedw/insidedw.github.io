@@ -12,6 +12,7 @@
   "dependencies": {
     "@fluentui/react-components": "^9.75.3",
     "@giscus/react": "^3.1.0",
+    "mermaid": "^12.4.1",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -14,7 +14,7 @@ import Giscus from '@giscus/react'
 import { Highlight, themes } from 'prism-react-renderer'
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
-import { languageNames, messages, normalizeLanguage, type Language } from './i18n'
+import { languageNames, loadMessages, normalizeLanguage, type Language, type LocalizedText } from './i18n'
 import posts from './posts.json'
 
 const useStyles = makeStyles({
@@ -119,13 +119,18 @@ const useStyles = makeStyles({
     fontSize: '11px',
   },
   articlePane: { flex: 1, minWidth: 0 },
-  content: { width: 'min(100% - 48px, 760px)', margin: '0 auto' },
+  content: { marginLeft: '1rem', marginRight: '1rem' },
   article: {
-    width: '100%',
-    maxWidth: '660px',
-    margin: '0 auto',
     paddingTop: '70px',
     paddingBottom: '70px',
+  },
+  category: {
+    display: 'block',
+    color: 'var(--color-primary)',
+    fontFamily: 'Arial, sans-serif',
+    fontSize: '12px',
+    fontWeight: 700,
+    letterSpacing: '1.5px',
   },
   eyebrow: {
     color: 'var(--color-primary)',
@@ -140,7 +145,7 @@ const useStyles = makeStyles({
     marginTop: '18px',
     color: 'var(--color-text-primary)',
     fontFamily: 'Georgia, "Times New Roman", serif',
-    fontSize: 'clamp(38px, 7vw, 62px)',
+    fontSize: 'clamp(30px, 5vw, 44px)',
     fontWeight: 500,
     lineHeight: 1.12,
     letterSpacing: '-2px',
@@ -163,8 +168,7 @@ const useStyles = makeStyles({
   bylineText: { display: 'flex', flexDirection: 'column', gap: '3px' },
   muted: { color: 'var(--color-text-tertiary)', fontSize: '12px' },
   body: {
-    maxWidth: '660px',
-    margin: '50px auto 0',
+    marginTop: '50px',
     color: 'var(--color-text-secondary)',
     fontSize: '18px',
     lineHeight: 1.95,
@@ -257,6 +261,15 @@ function App() {
   const pathLanguage = location.pathname.split('/')[1]
   const language = normalizeLanguage(pathLanguage === 'posts' ? undefined : pathLanguage)
   const [isDark, setIsDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [localized, setLocalized] = useState<{ language: Language; text: LocalizedText } | null>(null)
+
+  useEffect(() => {
+    let current = true
+    loadMessages(language).then((text) => {
+      if (current) setLocalized({ language, text })
+    })
+    return () => { current = false }
+  }, [language])
 
   useEffect(() => {
     const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
@@ -268,14 +281,19 @@ function App() {
 
   useEffect(() => {
     document.documentElement.lang = language === 'zh-cn' ? 'zh-CN' : language === 'zh-tw' ? 'zh-TW' : language
-    document.title = `${messages[language].title} | ${messages[language].siteName}`
-  }, [language])
+    if (localized?.language === language) {
+      document.title = `${localized.text.title} | ${localized.text.siteName}`
+    }
+  }, [language, localized])
 
   const switchLanguage = (nextLanguage: Language) => {
     const slug = location.pathname.match(/\/posts\/([^/]+)/)?.[1] ?? posts[0].slug
     navigate(`/${nextLanguage}/posts/${slug}`)
   }
-  const text = messages[language]
+  if (!localized || localized.language !== language) {
+    return <FluentProvider theme={isDark ? webDarkTheme : webLightTheme}><div aria-busy="true" style={{ minHeight: '100vh' }} /></FluentProvider>
+  }
+  const text = localized.text
 
   return (
     <FluentProvider theme={isDark ? webDarkTheme : webLightTheme}>
@@ -310,11 +328,11 @@ function App() {
           </aside>
           <main className={styles.articlePane}>
             <Routes>
-              <Route path="/" element={<PostPage styles={styles} post={posts[0]} isDark={isDark} language="ko" />} />
-              <Route path="/:lang" element={<LanguageHome styles={styles} isDark={isDark} />} />
-              <Route path="/:lang/posts/:slug" element={<PostRoute styles={styles} isDark={isDark} />} />
-              <Route path="/posts/:slug" element={<PostRoute styles={styles} isDark={isDark} />} />
-              <Route path="*" element={<PostPage styles={styles} post={posts[0]} isDark={isDark} language={language} />} />
+              <Route path="/" element={<PostPage styles={styles} post={posts[0]} isDark={isDark} language={language} text={text} />} />
+              <Route path="/:lang" element={<LanguageHome styles={styles} isDark={isDark} language={language} text={text} />} />
+              <Route path="/:lang/posts/:slug" element={<PostRoute styles={styles} isDark={isDark} language={language} text={text} />} />
+              <Route path="/posts/:slug" element={<PostRoute styles={styles} isDark={isDark} language={language} text={text} />} />
+              <Route path="*" element={<PostPage styles={styles} post={posts[0]} isDark={isDark} language={language} text={text} />} />
             </Routes>
           </main>
         </div>
@@ -326,8 +344,6 @@ function App() {
 
 type BlogPost = (typeof posts)[number]
 type PageStyles = ReturnType<typeof useStyles>
-type LocalizedText = (typeof messages)[Language]
-
 function MigratedArticle({ styles, isDark, text }: { styles: PageStyles; isDark: boolean; text: LocalizedText }) {
   return (
     <div className={styles.body}>
@@ -409,25 +425,22 @@ function CodeBlock({
   )
 }
 
-function PostRoute({ styles, isDark }: { styles: PageStyles; isDark: boolean }) {
-  const { slug, lang } = useParams()
+function PostRoute({ styles, isDark, language, text }: { styles: PageStyles; isDark: boolean; language: Language; text: LocalizedText }) {
+  const { slug } = useParams()
   const post = posts.find((item) => item.slug === slug)
-  return <PostPage styles={styles} post={post ?? posts[0]} isDark={isDark} language={normalizeLanguage(lang)} />
+  return <PostPage styles={styles} post={post ?? posts[0]} isDark={isDark} language={language} text={text} />
 }
 
-function LanguageHome({ styles, isDark }: { styles: PageStyles; isDark: boolean }) {
-  const { lang } = useParams()
-  return <PostPage styles={styles} post={posts[0]} isDark={isDark} language={normalizeLanguage(lang)} />
+function LanguageHome({ styles, isDark, language, text }: { styles: PageStyles; isDark: boolean; language: Language; text: LocalizedText }) {
+  return <PostPage styles={styles} post={posts[0]} isDark={isDark} language={language} text={text} />
 }
 
-function PostPage({ styles, post, isDark, language }: { styles: PageStyles; post: BlogPost; isDark: boolean; language: Language }) {
-  const text = messages[language]
+function PostPage({ styles, post, isDark, language, text }: { styles: PageStyles; post: BlogPost; isDark: boolean; language: Language; text: LocalizedText }) {
   return (
     <>
       <div className={styles.content}>
           <article className={styles.article}>
-            <Badge appearance="tint" color="success">{text.category}</Badge>
-            <Text className={styles.eyebrow}>{text.readMeta}</Text>
+            <Text className={styles.category}>{text.category}</Text>
             <Title1 className={styles.title}>{text.title}</Title1>
             <Text className={styles.dek}>
               {text.dek}
