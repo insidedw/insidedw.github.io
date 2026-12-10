@@ -93,7 +93,10 @@ function App() {
             </Routes>
           </main>
         </div>
-        <footer className="footer">© 2026 {text.siteName} · {text.footer}</footer>
+        <footer className="footer">
+          <span className="footerNotice">{text.footerNotice}</span>
+          <span>© {new Date().getFullYear()} {text.siteName} · {text.footer}</span>
+        </footer>
       </div>
   )
 }

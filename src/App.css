@@ -573,9 +573,18 @@
 }
 
 .footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   padding: 16px;
   border-top-color: var(--color-border-primary);
   background-color: var(--color-background-secondary);
+}
+
+.footerNotice {
+  max-width: 680px;
+  line-height: 1.5;
 }
 
 .languageSelect {
