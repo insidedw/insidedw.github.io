@@ -1,6 +1,8 @@
 {
   "siteName": "知識就是力量，無知也是一種福氣",
   "navPosts": "文章",
+  "enableDarkTheme": "開啟深色模式",
+  "enableLightTheme": "開啟淺色模式",
   "navAbout": "關於",
   "subscribe": "訂閱",
   "archive": "文章歸檔",
@@ -11,6 +13,7 @@
   "worktreeDate": "2026年12月8日",
   "preconnectTitle": "preconnect、CORS 與 Keep-Alive：連線如何重用？",
   "preconnectDek": "整理 preconnect 提示、字型 CORS 與 HTTP/1.1 持續連線。",
+  "preconnectSummary": "preconnect、字型 CORS 與 HTTP 持續連線如何影響瀏覽器重用連線",
   "preconnectDate": "2026年12月8日",
   "category": "IT / Web",
   "title": "JSON.parse(JSON.stringify(obj)) 的含義",

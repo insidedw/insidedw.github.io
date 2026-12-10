@@ -1,6 +1,8 @@
 {
   "siteName": "知は力なり、知らぬが仏",
   "navPosts": "記事",
+  "enableDarkTheme": "ダークモードをオンにする",
+  "enableLightTheme": "ライトモードをオンにする",
   "navAbout": "紹介",
   "subscribe": "購読する",
   "archive": "記事一覧",
@@ -11,6 +13,7 @@
   "worktreeDate": "2026年12月8日",
   "preconnectTitle": "preconnect・CORS・Keep-Alive：接続はどう再利用される？",
   "preconnectDek": "preconnect、Web フォントの CORS、HTTP/1.1 の持続接続をまとめます。",
+  "preconnectSummary": "preconnect、Web フォントの CORS、HTTP 持続接続とブラウザーによる接続再利用",
   "preconnectDate": "2026年12月8日",
   "category": "IT / Web",
   "title": "JSON.parse(JSON.stringify(obj)) の意味",

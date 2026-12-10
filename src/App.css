@@ -23,7 +23,7 @@
 }
 
 .brand {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -.5px;
   white-space: nowrap;
@@ -61,7 +61,7 @@
   padding: 0 12px;
   color: var(--color-text-tertiary);
   font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.2px;
 }
@@ -101,7 +101,7 @@
   margin-top: 6px;
   color: var(--color-text-tertiary);
   font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .articlePane {
@@ -120,12 +120,18 @@
 }
 
 .category {
-  display: block;
-  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+  background-color: var(--color-background-selected);
+  color: var(--color-text-clickable);
   font-family: Arial, sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 0;
 }
 
 .eyebrow {
@@ -142,7 +148,7 @@
   margin-top: 18px;
   color: var(--color-text-primary);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(30px, 5vw, 44px);
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -2px;
@@ -153,7 +159,7 @@
   max-width: 620px;
   margin-top: 20px;
   color: var(--color-text-secondary);
-  font-size: 19px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -179,7 +185,7 @@
 .body {
   margin-top: 50px;
   color: var(--color-text-secondary);
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1.95;
 }
 
@@ -191,7 +197,7 @@
   display: block;
   margin: 42px 0 16px;
   color: var(--color-text-primary);
-  font-size: 28px;
+  font-size: 18px;
 }
 
 .codeBlock {
@@ -220,7 +226,7 @@
   margin: 0;
   padding: 12px 0;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.75;
 }
 
@@ -247,7 +253,16 @@
   min-width: auto;
   height: 26px;
   padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
   font-size: 12px;
+}
+
+.codeCopy:hover {
+  background-color: var(--color-background-selected);
 }
 
 .codeLabel {
@@ -260,7 +275,7 @@
   padding: 4px 0 4px 22px;
   border-left: 3px solid var(--color-primary);
   color: var(--color-primary);
-  font-size: 22px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -283,8 +298,11 @@
 
 .commentsTitle {
   display: block;
-  margin-bottom: 8px;
+  margin: 0 0 8px;
   color: var(--color-text-primary);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .commentsDescription {
@@ -308,7 +326,7 @@
   margin: 0 12px 10px;
   color: var(--color-text-tertiary);
   font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .languageSelect {
@@ -318,7 +336,7 @@
   border-radius: 6px;
   background-color: var(--color-background-primary);
   color: var(--color-text-primary);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 @media (max-width: 760px) {
@@ -335,7 +353,7 @@
   }
 
   .brand {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .nav {
@@ -368,5 +386,329 @@
 
   .mobileListHint {
     display: block;
+  }
+}
+
+/* Yahoo! MAP POI reference: compact, centered detail surface. */
+.page {
+  width: min(100%, var(--width-content-maximum));
+  min-height: 100vh;
+  margin: 0 auto;
+  background-color: var(--color-background-primary);
+  box-shadow: 0 0 1px rgb(0 0 0 / 8%);
+  font-family: "Helvetica Neue", Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.header {
+  min-height: var(--height-header);
+  padding: 0 8px;
+  border-bottom-color: var(--color-border-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+}
+
+.brand {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.nav {
+  gap: 12px;
+}
+
+.navText {
+  font-size: 14px;
+}
+
+.nav a:hover .navText {
+  text-decoration: underline;
+}
+
+.layout {
+  display: block;
+}
+
+.sidebar {
+  width: 100%;
+  padding: 12px 16px 8px;
+  border-right: 0;
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.sidebarLabel {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.postList {
+  flex-direction: row;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.postLink {
+  min-width: 180px;
+  flex: 0 0 auto;
+  padding: 8px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+}
+
+.postLink:hover {
+  background-color: var(--color-background-selected);
+}
+
+.postLinkActive {
+  border-color: var(--color-primary);
+  background-color: var(--color-background-selected);
+}
+
+.postLinkTitle {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.postLinkMeta {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.content {
+  margin: 0;
+}
+
+.article {
+  padding: 24px 16px 32px;
+}
+
+.category {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.title {
+  margin-top: 8px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.dek {
+  max-width: none;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.byline {
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.body {
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.paragraph {
+  margin-bottom: 16px;
+}
+
+.sectionTitle {
+  margin: 28px 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.body ol,
+.body ul {
+  margin: 0 0 16px;
+  padding-left: 24px;
+}
+
+.body li {
+  margin: 6px 0;
+}
+
+.body a {
+  color: var(--color-text-clickable);
+}
+
+.codeBlock {
+  margin: 16px 0 20px;
+  border-radius: 4px;
+  background-color: var(--code-surface);
+}
+
+.quote {
+  margin: 20px 0;
+  padding: 12px 16px;
+  border-left-width: 3px;
+  background-color: var(--color-background-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tags {
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.separator {
+  margin: 0 16px 24px;
+}
+
+.comments {
+  padding: 0 16px 48px;
+}
+
+.footer {
+  padding: 16px;
+  border-top-color: var(--color-border-primary);
+  background-color: var(--color-background-secondary);
+}
+
+.languageSelect {
+  padding-right: 4px;
+  border-radius: 4px;
+}
+
+.themeToggle {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+  background-color: var(--color-background-primary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.themeToggle:hover {
+  background-color: var(--color-background-selected);
+}
+
+.themeToggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.homeListing {
+  padding: 24px 16px 32px;
+}
+
+.homeListing > .title {
+  margin: 0 0 16px;
+}
+
+.homeList {
+  display: grid;
+  gap: 8px;
+}
+
+.homePostCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+  background-color: var(--color-background-primary);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.homePostCard:hover {
+  background-color: var(--color-background-selected);
+}
+
+.homePostCategory {
+  align-self: flex-start;
+  padding: 3px 7px;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+  color: var(--color-text-clickable);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.homePostTitle {
+  color: var(--color-text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.homePostSummary {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.homePostDate {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.avatar {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-text-white);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.authorName {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tagBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 0 8px;
+  }
+
+  .nav {
+    gap: 8px;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px 8px 8px;
+  }
+
+  .article {
+    padding: 20px 16px 28px;
   }
 }

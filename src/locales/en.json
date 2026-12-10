@@ -1,6 +1,8 @@
 {
   "siteName": "Knowledge is power, and ignorance is bliss",
   "navPosts": "Posts",
+  "enableDarkTheme": "Enable dark mode",
+  "enableLightTheme": "Enable light mode",
   "navAbout": "About",
   "subscribe": "Subscribe",
   "archive": "ARCHIVE",
@@ -11,6 +13,7 @@
   "worktreeDate": "December 8, 2026",
   "preconnectTitle": "Preconnect, CORS, and Keep-Alive: How Connections Are Reused",
   "preconnectDek": "A practical guide to preconnect hints, font CORS, and persistent HTTP/1.1 connections.",
+  "preconnectSummary": "How preconnect, font CORS, and persistent HTTP connections affect browser connection reuse",
   "preconnectDate": "December 8, 2026",
   "category": "IT / Web",
   "title": "What JSON.parse(JSON.stringify(obj)) means",

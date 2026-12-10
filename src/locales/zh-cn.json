@@ -1,6 +1,8 @@
 {
   "siteName": "知识就是力量，无知也是一种福气",
   "navPosts": "文章",
+  "enableDarkTheme": "开启深色模式",
+  "enableLightTheme": "开启浅色模式",
   "navAbout": "关于",
   "subscribe": "订阅",
   "archive": "文章归档",
@@ -11,6 +13,7 @@
   "worktreeDate": "2026年12月8日",
   "preconnectTitle": "preconnect、CORS 与 Keep-Alive：连接如何复用？",
   "preconnectDek": "梳理 preconnect 提示、字体 CORS 与 HTTP/1.1 持久连接。",
+  "preconnectSummary": "preconnect、字体 CORS 与 HTTP 持久连接如何影响浏览器复用连接",
   "preconnectDate": "2026年12月8日",
   "category": "IT / Web",
   "title": "JSON.parse(JSON.stringify(obj)) 的含义",

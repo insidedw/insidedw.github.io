@@ -1,6 +1,8 @@
 {
   "siteName": "아는 것이 힘 모르는 것이 약",
   "navPosts": "글",
+  "enableDarkTheme": "다크 모드 켜기",
+  "enableLightTheme": "라이트 모드 켜기",
   "navAbout": "소개",
   "subscribe": "구독하기",
   "archive": "글 모음",
@@ -11,6 +13,7 @@
   "worktreeDate": "2026년 12월 8일",
   "preconnectTitle": "preconnect, CORS, keep-alive: 브라우저 연결은 어떻게 재사용될까?",
   "preconnectDek": "연결을 미리 준비하는 preconnect부터 웹폰트의 CORS, HTTP/1.1 지속 연결까지 한 흐름으로 정리합니다.",
+  "preconnectSummary": "preconnect, 웹폰트 CORS, HTTP 지속 연결이 브라우저 연결 재사용에 미치는 영향",
   "preconnectDate": "2026년 12월 8일",
   "category": "IT / 웹",
   "title": "JSON.parse(JSON.stringify(obj))의 의미",
