@@ -106,18 +106,21 @@ type BlogPost = (typeof posts)[number]
 function getPostTitle(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'git-worktree-background') return text.worktreeTitle
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectTitle
+  if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftTitle
   return text.title
 }
 
 function getPostSummary(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'git-worktree-background') return text.worktreeSummary
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectSummary
+  if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftSummary
   return text.summary
 }
 
 function getPostDate(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'git-worktree-background') return text.worktreeDate
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectDate
+  if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftDate
   return text.date
 }
 
@@ -350,6 +353,66 @@ function PreconnectArticle({ isDark, language, text }: { isDark: boolean; langua
   )
 }
 
+function ShiftLeftArticle({ isDark, language, text }: { isDark: boolean; language: Language; text: LocalizedText }) {
+  const korean = String.raw`
+Shift Left는 테스트와 품질 확인을 개발 과정의 앞 단계로 옮겨 결함을 더 일찍 발견하는 접근 방식입니다. 프런트엔드에서는 요구사항을 구체화하고, 화면의 여러 상태를 개발 중 확인하며, 핵심 사용자 흐름을 자동화하는 방식으로 실천할 수 있습니다.
+
+## 요구사항을 테스트 가능한 조건으로 바꾸기
+“로그인 실패 시 오류를 보여준다”에서 멈추지 말고 동작을 구체적으로 정합니다. 잘못된 비밀번호라면 입력칸 아래에 안내를 표시하고 이메일 값은 유지하는 식입니다. 조건이 분명하면 기획자, 디자이너, 개발자, 테스터가 같은 결과를 기대할 수 있습니다.
+
+## 화면 상태를 먼저 정리하기
+정상 상태뿐 아니라 로딩, 빈 결과, 오류, 권한 없음 상태도 확인합니다. 검색 페이지라면 검색어가 비어 있을 때, 결과가 없을 때, 요청 중일 때, 서버 오류가 났을 때를 각각 정의합니다. API가 준비되지 않았다면 목 데이터로 화면 동작을 먼저 검증할 수 있습니다.
+
+## 작은 단위의 테스트부터 작성하기
+폼 검증 함수나 상태에 따른 UI 동작은 단위 테스트와 컴포넌트 테스트로 확인할 수 있습니다.
+
+- 이메일 형식이 올바르지 않으면 안내 문구를 표시한다.
+- 필수 입력값이 비어 있으면 제출 버튼을 비활성화한다.
+- API 요청 중에는 중복 제출을 막는다.
+
+팀에서 이미 사용하는 테스트 도구와 설정을 우선 활용하고, 자주 바뀌거나 중요한 동작부터 테스트를 붙입니다.
+
+## 접근성과 반응형 동작도 함께 확인하기
+컴포넌트를 만들 때 입력 요소의 라벨이 연결되어 있는지, 키보드만으로 조작할 수 있는지 살펴봅니다. 모바일과 데스크톱처럼 화면 크기가 달라지는 경우도 개발 중 확인하면 출시 직전의 레이아웃 수정을 줄일 수 있습니다.
+
+## PR과 CI에서 빠른 검사 실행하기
+린트, 타입 검사, 단위·컴포넌트 테스트를 PR마다 자동 실행하면 반복적인 확인을 놓치지 않을 수 있습니다. 검사가 빠르고 실패 원인을 쉽게 찾을 수 있도록 변경 범위를 작게 유지하는 것도 도움이 됩니다.
+
+## 핵심 흐름은 E2E 테스트로 확인하기
+로그인, 결제, 검색처럼 여러 화면과 API가 연결되는 흐름은 E2E 테스트로 검증합니다. 모든 세부 동작을 E2E로 만들기보다 사용자 영향이 큰 경로부터 자동화하는 편이 관리하기 쉽습니다.
+
+## 작은 기능 하나부터 시작하기
+처음부터 테스트를 많이 만들 필요는 없습니다. 자주 깨지거나 사용자 영향이 큰 기능 하나를 골라 요구사항을 구체화하고, 상태를 정리하고, 적절한 테스트를 PR 검사에 연결해 보세요.
+
+Shift Left의 목적은 테스트 개수를 늘리는 것이 아니라 문제를 더 일찍 발견하고 기대하는 동작을 지속해서 확인하는 것입니다. 이런 확인을 개발 과정 앞쪽에 조금씩 옮기면 출시 직전의 불확실성을 줄이고 더 안정적으로 기능을 제공할 수 있습니다.
+`
+  const english = String.raw`
+Shift Left moves testing and quality checks earlier in development so teams can find defects sooner. Frontend developers can apply it by clarifying requirements, checking interface states while building, and automating important user journeys.
+
+## Turn requirements into testable conditions
+Define what “show an error when login fails” means. For example, an invalid password displays a message below its field while keeping the email value. Clear conditions give the team a shared expectation.
+
+## List interface states early
+Check loading, empty, error, and permission states as well as the happy path. A search page should define what happens with an empty query, no results, an in-flight request, and a server error. Mock data can help before an API is ready.
+
+## Start with small tests
+Use unit and component tests for form validation and UI behavior: invalid email feedback, disabled submit buttons, and preventing duplicate submissions while a request is in progress. Start with important, frequently changed behavior and use the tools your team already has.
+
+## Check accessibility and responsive behavior
+While building components, verify that inputs have labels and that controls work with a keyboard. Check mobile and desktop layouts during development.
+
+## Run fast checks in pull requests
+Run linting, type checks, and unit or component tests for each pull request. Keep checks quick and failures easy to trace.
+
+## Cover critical journeys with end-to-end tests
+Use end-to-end tests for connected flows such as login, checkout, or search. Focus on high-impact paths rather than automating every detail.
+
+## Begin with one feature
+Choose one frequently changed or high-impact feature. Clarify its requirements, list its states, and connect the right checks to your pull request workflow. Shift Left is about finding problems earlier and continuously checking expected behavior, not maximizing the number of tests.
+`
+  return <LocalizedArticleBody markdown={language === 'ko' ? korean : english} isDark={isDark} text={text} />
+}
+
 function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: boolean; language: Language; text: LocalizedText }) {
   return (
     <>
@@ -369,6 +432,8 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               <PreconnectArticle isDark={isDark} language={language} text={text} />
             ) : post.slug === 'git-worktree-background' ? (
               <WorktreeArticle isDark={isDark} language={language} text={text} />
+            ) : post.slug === 'shift-left-testing-frontend' ? (
+              <ShiftLeftArticle isDark={isDark} language={language} text={text} />
             ) : post.slug === 'json-parse-stringify' ? (
               <MigratedArticle isDark={isDark} text={text} />
             ) : <div className="body">
