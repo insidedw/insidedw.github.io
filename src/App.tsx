@@ -4,6 +4,7 @@ import mermaid from 'mermaid'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
 import { articleTranslations } from './article-translations'
+import { nginxArticle } from './nginx-article'
 import { languageNames, loadMessages, normalizeLanguage, type Language, type LocalizedText } from './i18n'
 import posts from './posts.json'
 
@@ -114,6 +115,7 @@ function getPostTitle(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'react-state-transition-testing') return text.stateTransitionTitle
   if (post.slug === 'verification-validation') return text.verificationTitle
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyTitle
+  if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsTitle
   return text.title
 }
 
@@ -125,6 +127,7 @@ function getPostSummary(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'react-state-transition-testing') return text.stateTransitionSummary
   if (post.slug === 'verification-validation') return text.verificationSummary
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategySummary
+  if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsSummary
   return text.summary
 }
 
@@ -136,6 +139,7 @@ function getPostDate(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'react-state-transition-testing') return text.stateTransitionDate
   if (post.slug === 'verification-validation') return text.verificationDate
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyDate
+  if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsDate
   return text.date
 }
 
@@ -143,6 +147,7 @@ function getPostCategory(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingCategory
   if (post.slug === 'verification-validation') return text.verificationCategory
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyCategory
+  if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsCategory
   return text.category
 }
 
@@ -274,25 +279,54 @@ function LocalizedArticleBody({ markdown, isDark, text }: { markdown: string; is
     return part
   })
 
+  const renderTextBlock = (block: string, index: number) => {
+    const lines = block.split('\n')
+    const firstLine = lines[0]
+    if (firstLine.startsWith('## ')) return <h2 className="sectionTitle" key={index}>{firstLine.slice(3)}</h2>
+    if (lines.every((line) => /^\d+\. /.test(line))) {
+      return <ol key={index}>{lines.map((line) => <li key={line}>{renderInline(line.replace(/^\d+\. /, ''))}</li>)}</ol>
+    }
+    if (lines.every((line) => /^- /.test(line))) {
+      return <ul key={index}>{lines.map((line) => <li key={line}>{renderInline(line.replace(/^- /, ''))}</li>)}</ul>
+    }
+    if (firstLine.startsWith('> ')) return <blockquote className="quote" key={index}>{renderInline(block.replace(/^> /, ''))}</blockquote>
+    return <p className="paragraph" key={index}>{renderInline(lines.join(' '))}</p>
+  }
+
+  type ArticleBlock = { type: 'code'; language: string; code: string } | { type: 'text'; content: string }
+  const blocks: ArticleBlock[] = []
+  const textLines: string[] = []
+  const flushText = () => {
+    if (textLines.length === 0) return
+    blocks.push({ type: 'text', content: textLines.join('\n') })
+    textLines.length = 0
+  }
+  const lines = markdown.split('\n')
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    if (line.startsWith('~~~')) {
+      flushText()
+      const language = line.slice(3).trim() || 'text'
+      const codeLines: string[] = []
+      index += 1
+      while (index < lines.length && !lines[index].startsWith('~~~')) {
+        codeLines.push(lines[index])
+        index += 1
+      }
+      blocks.push({ type: 'code', language, code: codeLines.join('\n') })
+    } else if (line.trim() === '') {
+      flushText()
+    } else {
+      textLines.push(line)
+    }
+  }
+  flushText()
+
   return (
     <div className="body">
-      {markdown.trim().split(/\n\s*\n/).map((block, index) => {
-        const lines = block.split('\n')
-        const firstLine = lines[0]
-        if (firstLine.startsWith('## ')) return <h2 className="sectionTitle" key={index}>{firstLine.slice(3)}</h2>
-        if (firstLine.startsWith('~~~')) {
-          const codeLanguage = firstLine.slice(3).trim() || 'text'
-          return <CodeBlock key={index} isDark={isDark} language={codeLanguage} code={lines.slice(1, -1).join('\n')} copyLabel={text.copy} copiedLabel={text.copied} />
-        }
-        if (lines.every((line) => /^\d+\. /.test(line))) {
-          return <ol key={index}>{lines.map((line) => <li key={line}>{renderInline(line.replace(/^\d+\. /, ''))}</li>)}</ol>
-        }
-        if (lines.every((line) => /^- /.test(line))) {
-          return <ul key={index}>{lines.map((line) => <li key={line}>{renderInline(line.replace(/^- /, ''))}</li>)}</ul>
-        }
-        if (firstLine.startsWith('> ')) return <blockquote className="quote" key={index}>{renderInline(block.replace(/^> /, ''))}</blockquote>
-        return <p className="paragraph" key={index}>{renderInline(lines.join(' '))}</p>
-      })}
+      {blocks.map((block, index) => block.type === 'code'
+        ? <CodeBlock key={index} isDark={isDark} language={block.language} code={block.code} copyLabel={text.copy} copiedLabel={text.copied} />
+        : renderTextBlock(block.content, index))}
     </div>
   )
 }
@@ -786,6 +820,8 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               <VerificationArticle language={language} />
             ) : post.slug === 'optimistic-pessimistic-testing' ? (
               <TestingStrategyArticle language={language} />
+            ) : post.slug === 'nginx-worker-connections-load-test' ? (
+              <LocalizedArticleBody markdown={nginxArticle[language]} isDark={isDark} text={text} />
             ) : post.slug === 'json-parse-stringify' ? (
               <MigratedArticle isDark={isDark} text={text} />
             ) : <div className="body">

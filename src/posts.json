@@ -31,5 +31,9 @@
   {
     "slug": "optimistic-pessimistic-testing",
     "date": "2026.12.17"
+  },
+  {
+    "slug": "nginx-worker-connections-load-test",
+    "date": "2026.12.17"
   }
 ]
