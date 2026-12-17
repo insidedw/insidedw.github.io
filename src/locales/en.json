@@ -1,5 +1,5 @@
 {
-  "siteName": "Knowledge is power, and ignorance is bliss",
+  "siteName": "Attitude is everything",
   "navPosts": "Posts",
   "enableDarkTheme": "Enable dark mode",
   "enableLightTheme": "Enable light mode",
@@ -18,6 +18,10 @@
   "shiftLeftTitle": "Shift Left Testing for Frontend Developers",
   "shiftLeftSummary": "Practical ways to find defects earlier, from clear requirements to component and end-to-end tests",
   "shiftLeftDate": "December 13, 2026",
+  "dishwashingTitle": "Do You Need Dish Soap? Is Washing with Water Alone Enough?",
+  "dishwashingSummary": "When water alone is enough, when to use dish soap, and how to wash dishes properly.",
+  "dishwashingCategory": "Home / Hygiene",
+  "dishwashingDate": "December 17, 2026",
   "category": "IT / Web",
   "title": "What JSON.parse(JSON.stringify(obj)) means",
   "summary": "How JSON-based deep cloning works, and where it falls short",

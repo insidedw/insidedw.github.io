@@ -1,7 +1,7 @@
 import Giscus from '@giscus/react'
 import { Highlight, themes } from 'prism-react-renderer'
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
 import { articleTranslations } from './article-translations'
 import { languageNames, loadMessages, normalizeLanguage, type Language, type LocalizedText } from './i18n'
 import posts from './posts.json'
@@ -41,7 +41,7 @@ function App() {
   }, [isDark])
 
   useEffect(() => {
-    document.documentElement.lang = language === 'zh-cn' ? 'zh-CN' : language === 'zh-tw' ? 'zh-TW' : language
+    document.documentElement.lang = language
     if (localized?.language === language) {
       document.title = `${localized.text.title} | ${localized.text.siteName}`
     }
@@ -86,10 +86,12 @@ function App() {
           <main className="articlePane">
             <Routes>
               <Route path="/" element={<PostListPage language={language} text={text} />} />
-              <Route path="/:lang" element={<LanguageHome language={language} text={text} />} />
-              <Route path="/:lang/posts/:slug" element={<PostRoute isDark={isDark} language={language} text={text} />} />
-              <Route path="/posts/:slug" element={<PostRoute isDark={isDark} language={language} text={text} />} />
-              <Route path="*" element={<PostPage post={posts[0]} isDark={isDark} language={language} text={text} />} />
+              <Route path="/ko" element={<LanguageHome language="ko" text={text} />} />
+              <Route path="/en" element={<LanguageHome language="en" text={text} />} />
+              <Route path="/ko/posts/:slug" element={<PostRoute isDark={isDark} language="ko" text={text} />} />
+              <Route path="/en/posts/:slug" element={<PostRoute isDark={isDark} language="en" text={text} />} />
+              <Route path="/posts/:slug" element={<PostRoute isDark={isDark} language="ko" text={text} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
         </div>
@@ -104,6 +106,7 @@ function App() {
 type BlogPost = (typeof posts)[number]
 
 function getPostTitle(post: BlogPost, text: LocalizedText) {
+  if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingTitle
   if (post.slug === 'git-worktree-background') return text.worktreeTitle
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectTitle
   if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftTitle
@@ -111,6 +114,7 @@ function getPostTitle(post: BlogPost, text: LocalizedText) {
 }
 
 function getPostSummary(post: BlogPost, text: LocalizedText) {
+  if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingSummary
   if (post.slug === 'git-worktree-background') return text.worktreeSummary
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectSummary
   if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftSummary
@@ -118,10 +122,16 @@ function getPostSummary(post: BlogPost, text: LocalizedText) {
 }
 
 function getPostDate(post: BlogPost, text: LocalizedText) {
+  if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingDate
   if (post.slug === 'git-worktree-background') return text.worktreeDate
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectDate
   if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftDate
   return text.date
+}
+
+function getPostCategory(post: BlogPost, text: LocalizedText) {
+  if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingCategory
+  return text.category
 }
 
 function PostListPage({ language, text }: { language: Language; text: LocalizedText }) {
@@ -131,7 +141,7 @@ function PostListPage({ language, text }: { language: Language; text: LocalizedT
       <div className="homeList">
         {[...posts].reverse().map((post) => (
           <NavLink key={post.slug} className="homePostCard" to={`/${language}/posts/${post.slug}`}>
-            <span className="homePostCategory">{text.category}</span>
+            <span className="homePostCategory">{getPostCategory(post, text)}</span>
             <span className="homePostTitle">{getPostTitle(post, text)}</span>
             <span className="homePostSummary">{getPostSummary(post, text)}</span>
             <span className="homePostDate">{getPostDate(post, text)}</span>
@@ -417,30 +427,162 @@ Shift Left를 도입한다고 해서 처음부터 많은 테스트를 작성해�
 테스트의 목적은 테스트 개수를 늘리는 것이 아닙니다. **문제를 더 일찍 발견하고, 팀이 기대하는 동작을 지속해서 확인하는 것**입니다. 프런트엔드 개발 과정에 이런 확인을 조금씩 앞당기면 출시 직전의 불확실성을 줄이고 더 안정적으로 기능을 제공할 수 있습니다.
 `
   const english = String.raw`
-Shift Left moves testing and quality checks earlier in development so teams can find defects sooner. Frontend developers can apply it by clarifying requirements, checking interface states while building, and automating important user journeys.
+Testing is often seen as something that begins after a feature is finished. But the later a problem is found, the more time and effort it takes to identify and fix its cause. **Shift Left** is an approach that moves testing and quality checks earlier in the development process so problems can be found sooner.
 
-## Turn requirements into testable conditions
-Define what “show an error when login fails” means. For example, an invalid password displays a message below its field while keeping the email value. Clear conditions give the team a shared expectation.
+How can frontend developers put this into practice? The key is to make requirements specific, check different interface states during development, and repeatedly verify important user journeys.
 
-## List interface states early
-Check loading, empty, error, and permission states as well as the happy path. A search page should define what happens with an empty query, no results, an in-flight request, and a server error. Mock data can help before an API is ready.
+## 1. Turn requirements into testable conditions
+The requirement “show an error when login fails” does not describe enough about how the interface should behave. Specify which error should appear in each situation and whether the values entered by the user should be preserved.
 
-## Start with small tests
-Use unit and component tests for form validation and UI behavior: invalid email feedback, disabled submit buttons, and preventing duplicate submissions while a request is in progress. Start with important, frequently changed behavior and use the tools your team already has.
+For example, make the requirement more specific:
 
-## Check accessibility and responsive behavior
-While building components, verify that inputs have labels and that controls work with a keyboard. Check mobile and desktop layouts during development.
+- If the user enters an incorrect password, show an error message below the password field.
+- Keep the email address entered by the user when an error occurs.
+- Disable the submit button when a required field is empty.
 
-## Run fast checks in pull requests
-Run linting, type checks, and unit or component tests for each pull request. Keep checks quick and failures easy to trace.
+Specific conditions help developers, designers, product managers, and testers share the same expectations. Reviewing requirements together before implementation begins is itself an early form of testing.
 
-## Cover critical journeys with end-to-end tests
-Use end-to-end tests for connected flows such as login, checkout, or search. Focus on high-impact paths rather than automating every detail.
+## 2. Review the different states of the interface first
+Frontend interfaces do not only handle successful data. A user may see a loading screen, no search results, or a screen where an API request has failed.
 
-## Begin with one feature
-Choose one frequently changed or high-impact feature. Clarify its requirements, list its states, and connect the right checks to your pull request workflow. Shift Left is about finding problems earlier and continuously checking expected behavior, not maximizing the number of tests.
+List the states you need to support before implementing a feature:
+
+- Normal state
+- Loading state
+- Empty state
+- Error state
+- Unauthorized state
+
+For a search page, for example, define what the interface shows when the search query is empty, when there are no results, while a request is in progress, and when a server error occurs. If the API is not ready yet, you can use mock data to build and review each state first.
+
+## 3. Check frequently changing behavior with small tests
+Breaking checks into small units can provide faster feedback than verifying every behavior from beginning to end in a browser.
+
+You can test a form validation function against different inputs. For UI components, add tests to check whether an error message appears and whether a button is enabled or disabled under the right conditions.
+
+For example, verify that:
+
+- An instruction appears when an email address is invalid.
+- The submit button is disabled when a required field is empty.
+- Duplicate submissions are prevented while an API request is in progress.
+
+Prefer unit and component testing tools that your team already uses and has configured.
+
+## 4. Check accessibility and responsive behavior
+Consider accessibility as you build components instead of checking everything only after a feature is complete. Verify that form controls have appropriate labels and that buttons and menus can be used with a keyboard alone.
+
+If a feature's layout changes with screen size, check it early on mobile as well as desktop. This can reduce layout problems discovered just before release.
+
+## 5. Automate recurring checks in PRs and CI
+Checks that developers have to remember to run manually are easy to miss. Configure linting, type checks, and unit and component tests to run automatically for every PR so basic regressions can be found sooner.
+
+Checks fit naturally into the development workflow when they run quickly and make failures easy to understand. Keeping changes small and making it clear which code is related to a failed check can help, too.
+
+## 6. Verify important user journeys with end-to-end tests
+Unit tests check individual functions or components, while end-to-end (E2E) tests follow a user's actual journey. They can verify a path that connects multiple screens and features, such as logging in and opening a key page, or searching for a product and making a purchase.
+
+You do not need to turn every detail into an E2E test. Since these tests can be costly to maintain, start by automating critical journeys with a high impact on users, such as login, payment, and search.
+
+## Start with one small feature
+Adopting Shift Left does not mean you need to write a large number of tests from the start. Choose one feature that changes often or has a significant impact on users. Clarify its requirements, list its interface states, and connect appropriate tests to your PR checks.
+
+The goal of testing is not to increase the number of tests. **It is to find problems earlier and continuously check that the behavior matches the team's expectations.** Moving these checks earlier in frontend development can reduce uncertainty just before release and help the team deliver features more reliably.
 `
   return <LocalizedArticleBody markdown={language === 'ko' ? korean : english} isDark={isDark} text={text} />
+}
+
+function DishwashingArticle({ language }: { language: Language }) {
+  const korean = (
+    <>
+      <p className="paragraph">매일 반복하는 설거지. 우리는 보통 식기를 씻을 때 주방세제를 당연하게 사용합니다.</p>
+      <p className="paragraph">그런데 문득 이런 의문이 생깁니다.</p>
+      <p className="paragraph"><strong>설거지할 때 세제를 꼭 사용해야 할까? 물로만 깨끗하게 씻으면 안 될까?</strong></p>
+      <p className="paragraph">특히 세제가 식기에 남아 우리 몸에 들어갈 가능성을 생각하면 세제 사용이 꺼려지기도 합니다.</p>
+      <p className="paragraph">오늘은 주방세제가 필요한 이유와 물로만 씻어도 되는 경우, 올바른 설거지 방법까지 알아보겠습니다.</p>
+      <h2 className="sectionTitle">1. 주방세제를 사용하는 이유</h2>
+      <p className="paragraph">주방세제의 핵심 성분은 계면활성제입니다.</p>
+      <p className="paragraph">계면활성제는 물과 기름이 잘 섞이도록 도와주는 물질입니다.</p>
+      <p className="paragraph">물만으로는 기름기가 잘 제거되지 않지만, 계면활성제를 사용하면 기름때를 작은 입자로 분산시켜 물과 함께 씻어낼 수 있습니다.</p>
+      <p className="paragraph">주방세제가 필요한 대표적인 이유는 다음과 같습니다.</p>
+      <ul><li><strong>기름기 제거:</strong> 고기, 생선, 식용유 등의 기름때를 효과적으로 제거합니다.</li><li><strong>음식물 오염 제거:</strong> 음식물 찌꺼기와 단백질, 지방 등의 오염물을 씻어내는 데 도움을 줍니다.</li><li><strong>위생 관리:</strong> 음식물 잔여물을 제거해 미생물이 증식하기 좋은 환경을 줄여줍니다.</li></ul>
+      <p className="paragraph">다만 주방세제 자체가 살균제인 것은 아닙니다. 세척과 살균은 서로 다른 과정입니다.</p>
+      <h2 className="sectionTitle">2. 물로만 씻어도 괜찮은 경우는?</h2>
+      <p className="paragraph">모든 식기에 반드시 세제를 사용해야 하는 것은 아닙니다.</p>
+      <p className="paragraph">식기에 무엇이 담겼는지에 따라 달라집니다.</p>
+      <table><thead><tr><th scope="col">식기 상태</th><th scope="col">세제 사용</th></tr></thead><tbody><tr><td>물만 마신 컵</td><td>생략 가능</td></tr><tr><td>물만 담았던 물병</td><td>생략 가능</td></tr><tr><td>기름기가 없는 식기</td><td>오염 정도에 따라 생략 가능</td></tr><tr><td>밥을 먹었던 그릇</td><td>사용 권장</td></tr><tr><td>고기나 생선을 담았던 접시</td><td>사용 권장</td></tr><tr><td>계란이나 유제품이 묻은 식기</td><td>사용 권장</td></tr></tbody></table>
+      <p className="paragraph">물만 마셨던 컵처럼 오염이 거의 없는 식기는 물로 충분히 헹구는 것만으로도 괜찮습니다.</p>
+      <p className="paragraph">하지만 음식물이 닿았거나 기름기가 남아 있는 식기는 주방세제를 사용하는 것이 좋습니다.</p>
+      <h2 className="sectionTitle">3. 주방세제가 몸에 해롭지는 않을까?</h2>
+      <p className="paragraph">주방세제를 사용할 때 가장 걱정되는 부분은 세제 잔류입니다.</p>
+      <p className="paragraph">세제를 사용한 식기를 충분히 헹구지 않으면 세제 성분이 남을 가능성이 있습니다.</p>
+      <p className="paragraph">그렇다고 주방세제를 사용하는 것 자체가 건강에 해로운 것은 아닙니다.</p>
+      <p className="paragraph">중요한 것은 적정량을 사용하고 충분히 헹구는 것입니다.</p>
+      <p className="paragraph">올바른 사용 방법은 다음과 같습니다.</p>
+      <ol><li>음식물 찌꺼기를 먼저 제거합니다.</li><li>적당량의 주방세제를 사용합니다.</li><li>수세미로 식기 전체를 꼼꼼하게 닦습니다.</li><li>흐르는 물로 충분히 헹굽니다.</li><li>물기가 남지 않도록 건조합니다.</li></ol>
+      <p className="paragraph">세제를 많이 사용한다고 세척력이 무조건 좋아지는 것은 아닙니다.</p>
+      <h2 className="sectionTitle">4. 아기 식기도 세제를 사용해야 할까?</h2>
+      <p className="paragraph">이유식을 먹는 아기들의 식기는 더욱 신경 쓰이기 마련입니다.</p>
+      <p className="paragraph">아기 식기 역시 식품용으로 적합한 일반 주방세제를 사용할 수 있습니다.</p>
+      <p className="paragraph">특히 이유식에는 고기, 생선, 계란, 채소 등 다양한 재료가 들어가기 때문에 음식물 잔여물과 기름기를 꼼꼼하게 제거하는 것이 중요합니다.</p>
+      <p className="paragraph">아기 식기를 세척할 때는 다음 사항을 지키는 것이 좋습니다.</p>
+      <ul><li>식품용 주방세제를 적정량 사용하기</li><li>식기와 빨대, 뚜껑 등 작은 부품까지 꼼꼼하게 세척하기</li><li>흐르는 물로 충분히 헹구기</li><li>완전히 건조한 후 보관하기</li></ul>
+      <p className="paragraph">아기 식기라고 해서 무조건 세제를 피할 필요는 없습니다. 오히려 올바른 세척과 건조가 중요합니다.</p>
+      <h2 className="sectionTitle">5. 결론: 설거지할 때 세제는 언제 사용해야 할까?</h2>
+      <p className="paragraph">설거지할 때 모든 식기에 세제를 사용할 필요는 없습니다.</p>
+      <p className="paragraph">물만 마셨던 컵처럼 오염이 거의 없는 식기는 물로 헹궈도 괜찮습니다.</p>
+      <p className="paragraph">하지만 음식물이 묻었거나 기름기가 있는 식기는 주방세제를 사용하는 것이 좋습니다.</p>
+      <p className="paragraph">결국 중요한 것은 세제를 무조건 많이 사용하거나 무조건 피하는 것이 아닙니다.</p>
+      <p className="paragraph"><strong>오염 정도에 맞게 세제를 사용하고, 충분히 헹구는 것.</strong></p>
+      <p className="paragraph">이것이 건강하고 위생적인 설거지 습관입니다.</p>
+      <p className="paragraph">작은 생활 습관이지만 매일 반복하는 일이기에 올바른 방법을 알아두면 좋겠습니다.</p>
+    </>
+  )
+  const english = (
+    <>
+      <p className="paragraph">Washing dishes is part of everyday life. Most of us automatically reach for dish soap when we clean our dishes.</p>
+      <p className="paragraph">But every now and then, a question comes to mind:</p>
+      <p className="paragraph"><strong>Do we really need to use soap when washing dishes? Can’t we just wash them thoroughly with water?</strong></p>
+      <p className="paragraph">The thought that soap might remain on dishes and make its way into our bodies can make us hesitant to use it.</p>
+      <p className="paragraph">Let’s look at why dish soap is useful, when water alone may be enough, and how to wash dishes properly.</p>
+      <h2 className="sectionTitle">1. Why use dish soap?</h2>
+      <p className="paragraph">The key ingredients in dish soap include surfactants.</p>
+      <p className="paragraph">Surfactants help water and oil mix.</p>
+      <p className="paragraph">Water alone does not remove grease easily. Surfactants disperse grease into small droplets that can be rinsed away with water.</p>
+      <p className="paragraph">Dish soap is useful for several reasons:</p>
+      <ul><li><strong>Removing grease:</strong> It helps remove grease from meat, fish, cooking oil, and other sources.</li><li><strong>Removing food residue:</strong> It helps wash away food scraps and soils such as protein and fat.</li><li><strong>Maintaining hygiene:</strong> Removing food residue reduces the conditions that can encourage microorganisms to grow.</li></ul>
+      <p className="paragraph">However, dish soap itself is not a disinfectant. Cleaning and disinfection are different processes.</p>
+      <h2 className="sectionTitle">2. When is it okay to use water alone?</h2>
+      <p className="paragraph">You do not necessarily need to use dish soap on every dish.</p>
+      <p className="paragraph">It depends on what the dish held.</p>
+      <table><thead><tr><th scope="col">Dish or item</th><th scope="col">Use dish soap?</th></tr></thead><tbody><tr><td>A cup used only for water</td><td>Usually not necessary</td></tr><tr><td>A bottle that held only water</td><td>Usually not necessary</td></tr><tr><td>A dish with no grease</td><td>May be skipped depending on how dirty it is</td></tr><tr><td>A bowl used for rice or a meal</td><td>Recommended</td></tr><tr><td>A plate that held meat or fish</td><td>Recommended</td></tr><tr><td>A dish with egg or dairy residue</td><td>Recommended</td></tr></tbody></table>
+      <p className="paragraph">For items with almost no residue, such as a cup used only for water, a thorough rinse with water may be enough.</p>
+      <p className="paragraph">For dishes that touched food or still have grease on them, it is better to use dish soap.</p>
+      <h2 className="sectionTitle">3. Is dish soap harmful to your health?</h2>
+      <p className="paragraph">One common concern when using dish soap is residue.</p>
+      <p className="paragraph">If dishes are not rinsed thoroughly after washing, some detergent may remain on them.</p>
+      <p className="paragraph">That does not mean that using dish soap is inherently harmful to your health.</p>
+      <p className="paragraph">The important things are to use an appropriate amount and rinse thoroughly.</p>
+      <p className="paragraph">Here is a good dishwashing routine:</p>
+      <ol><li>Remove food scraps first.</li><li>Use an appropriate amount of dish soap.</li><li>Scrub the entire dish carefully with a sponge or dishcloth.</li><li>Rinse thoroughly under running water.</li><li>Let the dishes dry completely.</li></ol>
+      <p className="paragraph">Using more soap does not necessarily make dishes cleaner.</p>
+      <h2 className="sectionTitle">4. Should you use dish soap on baby dishes?</h2>
+      <p className="paragraph">It is natural to take extra care with dishes used by babies who are eating solid foods.</p>
+      <p className="paragraph">You can use regular dish soap that is suitable for cleaning food-contact items on baby dishes as well.</p>
+      <p className="paragraph">Since baby food may contain a variety of ingredients, including meat, fish, eggs, and vegetables, it is important to remove food residue and grease carefully.</p>
+      <p className="paragraph">When washing baby dishes, it is a good idea to:</p>
+      <ul><li>Use an appropriate amount of dish soap suitable for food-contact items.</li><li>Carefully clean small parts, including dishes, straws, and lids.</li><li>Rinse thoroughly under running water.</li><li>Store the items only after they have dried completely.</li></ul>
+      <p className="paragraph">There is no need to avoid dish soap altogether just because the dishes are for a baby. Proper cleaning and drying matter more.</p>
+      <h2 className="sectionTitle">5. Conclusion: When should you use dish soap?</h2>
+      <p className="paragraph">You do not need to use dish soap on every dish.</p>
+      <p className="paragraph">For dishes with almost no residue, such as a cup used only for water, rinsing with water may be enough.</p>
+      <p className="paragraph">But for dishes with food or grease on them, it is better to use dish soap.</p>
+      <p className="paragraph">What matters is not using as much soap as possible or avoiding it completely.</p>
+      <p className="paragraph"><strong>Use soap according to how dirty the dish is, and rinse it thoroughly.</strong></p>
+      <p className="paragraph">That is a healthy and hygienic dishwashing habit.</p>
+      <p className="paragraph">It may be a small routine, but it is repeated every day, so it is helpful to know how to do it properly.</p>
+    </>
+  )
+  return <div className="body">{language === 'ko' ? korean : english}</div>
 }
 
 function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: boolean; language: Language; text: LocalizedText }) {
@@ -448,7 +590,7 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
     <>
       <div className="content">
           <article className="article">
-            <span className="category">{text.category}</span>
+            <span className="category">{getPostCategory(post, text)}</span>
             <h1 className="title">{getPostTitle(post, text)}</h1>
             <div className="byline">
               <div className="avatar" aria-hidden="true">떨</div>
@@ -464,6 +606,8 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               <WorktreeArticle isDark={isDark} language={language} text={text} />
             ) : post.slug === 'shift-left-testing-frontend' ? (
               <ShiftLeftArticle isDark={isDark} language={language} text={text} />
+            ) : post.slug === 'dishwashing-detergent-necessary' ? (
+              <DishwashingArticle language={language} />
             ) : post.slug === 'json-parse-stringify' ? (
               <MigratedArticle isDark={isDark} text={text} />
             ) : <div className="body">
@@ -515,7 +659,7 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               emitMetadata="0"
               inputPosition="bottom"
               theme={isDark ? 'dark' : 'light'}
-              lang={language === 'zh-cn' ? 'zh-CN' : language === 'zh-tw' ? 'zh-TW' : language}
+              lang={language}
               loading="lazy"
             />
           </section>
