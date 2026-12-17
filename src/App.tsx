@@ -1,6 +1,7 @@
 import Giscus from '@giscus/react'
 import { Highlight, themes } from 'prism-react-renderer'
-import { useEffect, useState } from 'react'
+import mermaid from 'mermaid'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
 import { articleTranslations } from './article-translations'
 import { languageNames, loadMessages, normalizeLanguage, type Language, type LocalizedText } from './i18n'
@@ -110,6 +111,9 @@ function getPostTitle(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'git-worktree-background') return text.worktreeTitle
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectTitle
   if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftTitle
+  if (post.slug === 'react-state-transition-testing') return text.stateTransitionTitle
+  if (post.slug === 'verification-validation') return text.verificationTitle
+  if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyTitle
   return text.title
 }
 
@@ -118,6 +122,9 @@ function getPostSummary(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'git-worktree-background') return text.worktreeSummary
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectSummary
   if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftSummary
+  if (post.slug === 'react-state-transition-testing') return text.stateTransitionSummary
+  if (post.slug === 'verification-validation') return text.verificationSummary
+  if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategySummary
   return text.summary
 }
 
@@ -126,11 +133,16 @@ function getPostDate(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'git-worktree-background') return text.worktreeDate
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectDate
   if (post.slug === 'shift-left-testing-frontend') return text.shiftLeftDate
+  if (post.slug === 'react-state-transition-testing') return text.stateTransitionDate
+  if (post.slug === 'verification-validation') return text.verificationDate
+  if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyDate
   return text.date
 }
 
 function getPostCategory(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingCategory
+  if (post.slug === 'verification-validation') return text.verificationCategory
+  if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyCategory
   return text.category
 }
 
@@ -228,6 +240,22 @@ function CodeBlock({
       </Highlight>
     </div>
   )
+}
+
+function MermaidDiagram({ chart, isDark, label }: { chart: string; isDark: boolean; label: string }) {
+  const containerId = useId().replace(/:/g, '')
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark ? 'dark' : 'default' })
+    mermaid.render(`mermaid-${containerId}`, chart).then(({ svg }) => {
+      if (!cancelled && containerRef.current) containerRef.current.innerHTML = svg
+    }).catch(() => undefined)
+    return () => { cancelled = true }
+  }, [chart, containerId, isDark])
+
+  return <div className="mermaidDiagram" ref={containerRef} role="img" aria-label={label}><pre><code>{chart}</code></pre></div>
 }
 
 function PostRoute({ isDark, language, text }: { isDark: boolean; language: Language; text: LocalizedText }) {
@@ -585,6 +613,150 @@ function DishwashingArticle({ language }: { language: Language }) {
   return <div className="body">{language === 'ko' ? korean : english}</div>
 }
 
+function StateTransitionArticle({ isDark, language }: { isDark: boolean; language: Language }) {
+  const korean = language === 'ko'
+  const chart = korean
+    ? `stateDiagram-v2\n    [*] --> Idle: 시작\n    Idle: 대기\n    Paying: 결제 중\n    Success: 결제 성공\n    Failure: 결제 실패\n    Idle --> Paying: 결제 시도\n    Paying --> Success: 성공 응답\n    Paying --> Failure: 실패 응답\n    Failure --> Paying: 재시도`
+    : `stateDiagram-v2\n    [*] --> Idle\n    Idle: Idle\n    Paying: Paying\n    Success: Payment succeeded\n    Failure: Payment failed\n    Idle --> Paying: Start payment\n    Paying --> Success: Success response\n    Paying --> Failure: Failure response\n    Failure --> Paying: Retry`
+  return <div className="body">
+    {korean ? <>
+      <p className="paragraph">React에서 테스트 케이스를 만들 때는 컴포넌트나 함수를 하나씩 살펴보는 데서 그치지 않고, <strong>사용자의 동작과 응답에 따라 화면 상태가 어떻게 바뀌는지</strong> 확인해야 합니다. 이를 상태 전이 테스트라고 합니다.</p>
+      <p className="paragraph">예를 들어 결제 화면은 다음과 같은 상태를 가질 수 있습니다.</p>
+      <MermaidDiagram chart={chart} isDark={isDark} label="결제 상태 전이 다이어그램" />
+      <p className="paragraph">각 화살표가 테스트 후보입니다. 결제 시도 후 로딩 화면이 나타나는지, 성공 응답 뒤 완료 화면으로 바뀌는지, 실패 후 재시도가 가능한지 확인합니다.</p>
+      <h2 className="sectionTitle">예외 상황도 상태 전이로 본다</h2>
+      <p className="paragraph">성공 경로만 테스트하면 중요한 문제를 놓칠 수 있습니다. 요청 실패 뒤에도 로딩 표시가 계속 남거나, 실패 후 재시도가 되지 않거나, 버튼을 여러 번 눌러 요청이 중복되는 문제가 그 예입니다.</p>
+      <p className="paragraph">따라서 다음과 같은 전이도 살펴봐야 합니다.</p>
+      <table><thead><tr><th scope="col">상황</th><th scope="col">기대 결과</th></tr></thead><tbody>
+        <tr><td>결제 요청 실패</td><td>결제 중에서 실패로 전환되고 오류 안내가 표시됨</td></tr><tr><td>실패 후 재시도</td><td>실패에서 다시 결제 중으로 전환됨</td></tr><tr><td>결제 중 버튼을 반복해서 클릭</td><td>중복 요청이 방지되거나 결과가 일관되게 처리됨</td></tr><tr><td>입력값이 유효하지 않음</td><td>결제 요청 없이 입력 오류가 표시됨</td></tr>
+      </tbody></table>
+      <p className="paragraph">다만 예외 테스트를 무조건 많이 만드는 것이 목표는 아닙니다. 결제처럼 실패 비용이 큰 기능은 실패, 재시도, 중복 요청을 우선 다루고, 발생 가능성과 영향이 낮은 조합은 필요에 따라 추가하는 편이 효율적입니다.</p>
+      <h2 className="sectionTitle">여러 컴포넌트가 엮인 흐름은 단위 테스트 하나로 다루지 않는다</h2>
+      <p className="paragraph">결제 시도부터 성공까지는 버튼, 금액 표시, 상태 관리 로직, API 요청, 완료 화면 등 여러 부분이 함께 동작합니다. 이 전체 흐름을 하나의 단위 테스트로 검증하려 하면 테스트 범위가 커지고, 실패 원인을 찾기 어려워집니다.</p>
+      <p className="paragraph">테스트를 검증 범위에 따라 나누면 더 명확해집니다.</p>
+      <ul><li><strong>단위 테스트:</strong> 상태를 결정하는 훅이나 reducer의 규칙을 확인합니다. 성공 응답이 <code>결제 중 → 성공</code>으로 이어지는지 검증합니다.</li><li><strong>컴포넌트 통합 테스트:</strong> 결제 버튼, 로딩·오류 UI, 금액 표시가 API 응답에 따라 함께 바뀌는지 확인합니다. API 응답은 모의 처리할 수 있습니다.</li><li><strong>E2E 테스트:</strong> 브라우저에서 사용자가 결제를 시도해 성공 또는 실패 화면에 도달하는 핵심 흐름을 확인합니다.</li></ul>
+      <p className="paragraph">여러 컴포넌트를 함께 렌더링하는 테스트도 가치가 있습니다. 각 테스트가 확인하는 경계와 목적을 분명히 하면 됩니다.</p>
+      <h2 className="sectionTitle">테스트 케이스를 뽑는 질문</h2>
+      <p className="paragraph">컴포넌트나 기능의 상태 전이를 정리할 때는 다음 질문을 기준으로 삼을 수 있습니다.</p>
+      <ol><li>어떤 상태가 있는가? 예: 대기, 로딩, 성공, 실패</li><li>사용자 동작이나 외부 응답 중 무엇이 상태를 바꾸는가?</li><li>상태가 바뀐 뒤 사용자가 보게 되는 화면은 무엇인가?</li><li>실패 뒤 다시 시도할 수 있는가?</li><li>중복 클릭이나 잘못된 입력은 어떻게 처리되는가?</li></ol>
+      <p className="paragraph">React 테스트에서는 내부 <code>useState</code> 값 자체보다 화면에서 확인할 수 있는 결과를 검증하는 편이 좋습니다. 오류 문구가 표시되는지, 버튼이 비활성화되는지, 성공 화면이 나타나는지처럼 사용자가 관찰하는 동작을 기준으로 테스트를 작성합니다.</p>
+      <p className="paragraph">핵심 성공 흐름을 확인한 뒤, 실패와 복구 경로를 우선순위에 따라 추가하세요. 여러 컴포넌트가 엮인 흐름은 단위·통합·E2E 테스트로 나누면 테스트의 역할과 실패 원인이 더 분명해집니다.</p>
+    </> : <>
+      <p className="paragraph">When writing tests in React, go beyond checking components or functions in isolation. Verify <strong>how the interface changes in response to user actions and external results</strong>. This is state transition testing.</p>
+      <p className="paragraph">A payment screen, for example, might have these states:</p>
+      <MermaidDiagram chart={chart} isDark={isDark} label="Payment state transition diagram" />
+      <p className="paragraph">Each arrow is a candidate for a test. Check that a loading screen appears after a payment attempt, that a success response leads to the confirmation screen, and that the user can retry after a failure.</p>
+      <h2 className="sectionTitle">Treat exceptional cases as state transitions too</h2>
+      <p className="paragraph">Testing only the success path can miss important problems. A loading indicator might remain after a failed request, retry might not work, or repeated clicks might create duplicate requests.</p>
+      <p className="paragraph">Cover transitions such as these as well:</p>
+      <table><thead><tr><th scope="col">Scenario</th><th scope="col">Expected result</th></tr></thead><tbody>
+        <tr><td>Payment request fails</td><td>Move from paying to failure and show an error message</td></tr><tr><td>Retry after failure</td><td>Move from failure back to paying</td></tr><tr><td>Repeated clicks during payment</td><td>Prevent duplicate requests or handle the outcome consistently</td></tr><tr><td>Invalid input</td><td>Show validation errors without sending a payment request</td></tr>
+      </tbody></table>
+      <p className="paragraph">The goal is not to create as many exception tests as possible. For high-impact features such as payments, prioritize failure, retry, and duplicate-request paths. Add less likely or lower-impact combinations when they matter.</p>
+      <h2 className="sectionTitle">Do not force a multi-component flow into one unit test</h2>
+      <p className="paragraph">A payment journey involves several parts working together: the button, amount display, state management, API request, and confirmation screen. Trying to verify the whole journey in one unit test makes its scope large and failures harder to diagnose.</p>
+      <p className="paragraph">Separate tests by what they verify:</p>
+      <ul><li><strong>Unit tests:</strong> Check the rules in a hook or reducer that determines state. For example, verify that a success response moves the state from <code>Paying → Success</code>.</li><li><strong>Component integration tests:</strong> Check that the payment button, loading and error UI, and amount display respond together to an API result. The API response can be mocked.</li><li><strong>E2E tests:</strong> In a browser, verify a critical user journey from starting payment to reaching a success or failure screen.</li></ul>
+      <p className="paragraph">Tests that render several components together are valuable too. Make each test’s boundary and purpose clear.</p>
+      <h2 className="sectionTitle">Questions that help you derive test cases</h2>
+      <p className="paragraph">Use these questions to map the state transitions of a component or feature:</p>
+      <ol><li>What states can it have, such as idle, loading, success, and failure?</li><li>Which user action or external response changes the state?</li><li>What does the user see after the transition?</li><li>Can the user retry after a failure?</li><li>How are repeated clicks and invalid input handled?</li></ol>
+      <p className="paragraph">In React tests, it is usually better to verify observable results than internal <code>useState</code> values. Write tests around behavior a user can see: whether an error message appears, a button becomes disabled, or a success screen is shown.</p>
+      <p className="paragraph">Cover the essential success path, then add failure and recovery paths according to their priority. Splitting a flow across unit, integration, and E2E tests makes each test’s role and the source of a failure clearer.</p>
+    </>}
+  </div>
+}
+
+function VerificationArticle({ language }: { language: Language }) {
+  const korean = language === 'ko'
+  return <div className="body">{korean ? <>
+    <p className="paragraph">소프트웨어 품질을 이야기할 때 “테스트를 했다”는 말만으로는 충분하지 않습니다. 무엇을 기준으로 확인했는지, 그리고 그 확인이 실제 사용자의 필요까지 다루는지 구분해야 합니다. 여기서 자주 쓰이는 두 개념이 <strong>검증(verification)</strong>과 <strong>확인(validation)</strong>입니다.</p>
+    <p className="paragraph">품질은 요구사항을 충족하는 정확성뿐 아니라 신뢰성, 유연성, 견고성, 효율성, 사용 편의성처럼 여러 관점으로 살펴볼 수 있습니다. 예상하지 못한 입력에 어떻게 반응하는지, 예상한 입력에 얼마나 꾸준히 올바르게 응답하는지도 품질의 일부입니다.</p>
+    <h2 className="sectionTitle">검증: 정해 둔 방식대로 만들고 있는가?</h2>
+    <p className="paragraph">검증은 개발 과정에서 나온 결과물이 해당 단계의 시작 시 정한 조건과 명세를 충족하는지 평가하는 일입니다. 요구사항 분석, 설계, 코드 작성처럼 각 단계에서 결과를 살펴보며 오류를 일찍 발견할 수 있습니다.</p>
+    <blockquote className="quote">“제품을 올바르게 만들고 있는가?”</blockquote>
+    <p className="paragraph">예를 들어 비밀번호 재설정 기능의 명세에 “링크는 30분 뒤 만료된다”고 적혀 있다면, 링크가 실제로 30분 뒤 사용할 수 없게 되는지 테스트하는 것은 검증입니다. 구현 결과를 합의된 요구사항이나 설계와 비교합니다.</p>
+    <h2 className="sectionTitle">확인: 필요한 제품을 만들고 있는가?</h2>
+    <p className="paragraph">확인은 시스템이나 구성 요소가 고객과 사용자의 실제 요구를 충족하는지 평가하는 일입니다. 명세대로 동작하는지만 보는 데서 멈추지 않고, 그 동작이 사용자가 해결하려는 문제에 맞는지도 살펴봅니다.</p>
+    <blockquote className="quote">“올바른 제품을 만들고 있는가?”</blockquote>
+    <p className="paragraph">같은 비밀번호 재설정 기능에서 사용자가 이메일을 받고 계정에 다시 접근할 수 있는지, 흐름을 이해하고 무리 없이 마칠 수 있는지 사용자와 함께 확인하는 것은 확인에 가깝습니다. 약속한 기능이 실제 필요에 맞는지 묻는 것입니다.</p>
+    <h2 className="sectionTitle">한눈에 비교하기</h2>
+    <table><thead><tr><th scope="col">구분</th><th scope="col">검증(Verification)</th><th scope="col">확인(Validation)</th></tr></thead><tbody>
+      <tr><td>비교 기준</td><td>요구사항, 명세, 설계</td><td>고객과 사용자의 실제 필요</td></tr><tr><td>핵심 질문</td><td>제품을 올바르게 만들고 있는가?</td><td>올바른 제품을 만들고 있는가?</td></tr><tr><td>예시</td><td>재설정 링크가 명세된 시간 뒤 만료되는지 테스트</td><td>사용자가 계정을 다시 찾는 데 이 기능이 도움이 되는지 확인</td></tr>
+    </tbody></table>
+    <h2 className="sectionTitle">테스트에서는 어떻게 구분할까?</h2>
+    <p className="paragraph">코드 리뷰, 정적 분석, 단위 테스트는 구현이 설계와 규칙에 맞는지 살피는 검증에 많이 쓰입니다. 사용자 테스트나 고객과 함께하는 인수 테스트는 실제 사용 맥락에서 필요한 결과를 얻는지 확인하는 데 도움이 됩니다.</p>
+    <p className="paragraph">다만 특정 테스트 종류 하나가 언제나 한쪽에만 속하는 것은 아닙니다. 테스트의 이름보다 무엇을 기준으로 어떤 질문에 답하는지가 중요합니다. 인수 테스트도 명세에 적힌 조건을 확인할 수 있고, 단위 테스트도 사용자가 중요하게 여기는 동작을 확인할 수 있습니다.</p>
+    <h2 className="sectionTitle">두 질문을 함께 기억하기</h2>
+    <p className="paragraph"><strong>검증은 명세와 비교하고, 확인은 사용자의 필요와 비교합니다.</strong> 명세를 충실히 구현했어도 처음에 해결하려던 문제가 잘못 정의됐다면 좋은 제품이라고 하기 어렵습니다. 두 관점을 함께 살펴야 기술적으로 제대로 동작하면서도 실제로 필요한 소프트웨어를 만들 수 있습니다.</p>
+  </> : <>
+    <p className="paragraph">Saying “we tested it” is not enough to explain software quality. We also need to know what standard we tested against and whether the work addresses users’ actual needs. Two terms help make that distinction: <strong>verification</strong> and <strong>validation</strong>.</p>
+    <p className="paragraph">Quality can include correctness against requirements, as well as reliability, flexibility, robustness, efficiency, and ease of use. It also includes how a system handles unexpected input and how consistently it responds correctly to expected input.</p>
+    <h2 className="sectionTitle">Verification: Are we building it according to the agreed plan?</h2>
+    <p className="paragraph">Verification evaluates whether the outputs of development activities meet the conditions and specifications set for them. Reviewing work at stages such as requirements analysis, design, and implementation can reveal errors early.</p>
+    <blockquote className="quote">“Are we building the product right?”</blockquote>
+    <p className="paragraph">For example, suppose the password reset specification says that a link expires after 30 minutes. Testing that the link stops working after that time is verification. It compares the implementation with agreed requirements or design.</p>
+    <h2 className="sectionTitle">Validation: Are we building the product people need?</h2>
+    <p className="paragraph">Validation evaluates whether a system or component meets the real needs of customers and users. It goes beyond checking that the system behaves as specified and asks whether that behavior solves the problem users have.</p>
+    <blockquote className="quote">“Are we building the right product?”</blockquote>
+    <p className="paragraph">For the same password reset feature, working with users to see whether they receive the email, regain access to their accounts, and can complete the flow without confusion is validation. It asks whether the promised feature fits an actual need.</p>
+    <h2 className="sectionTitle">The difference at a glance</h2>
+    <table><thead><tr><th scope="col">Aspect</th><th scope="col">Verification</th><th scope="col">Validation</th></tr></thead><tbody>
+      <tr><td>Compared against</td><td>Requirements, specifications, and design</td><td>Customers’ and users’ actual needs</td></tr><tr><td>Core question</td><td>Are we building the product right?</td><td>Are we building the right product?</td></tr><tr><td>Example</td><td>Test that a reset link expires at the specified time</td><td>Check whether the feature helps users regain account access</td></tr>
+    </tbody></table>
+    <h2 className="sectionTitle">How does this apply to testing?</h2>
+    <p className="paragraph">Code reviews, static analysis, and unit tests are often used for verification: they check whether implementation follows the design and rules. User testing and acceptance testing with customers can help validate that people get the outcome they need in a real context.</p>
+    <p className="paragraph">However, no test type always belongs to only one category. The name of a test matters less than the standard it uses and the question it answers. An acceptance test can check a specified condition, and a unit test can check behavior that matters to users.</p>
+    <h2 className="sectionTitle">Keep both questions in mind</h2>
+    <p className="paragraph"><strong>Verification compares the product with its specification; validation compares it with users’ needs.</strong> Even a faithful implementation may not be a good product if the original problem was poorly understood. We need both perspectives to build software that works correctly and is useful in practice.</p>
+  </>}</div>
+}
+
+function TestingStrategyArticle({ language }: { language: Language }) {
+  const korean = language === 'ko'
+  return <div className="body">{korean ? <>
+    <p className="paragraph">소프트웨어를 출시하기 전에 우리는 무엇을 확인해야 할까요? 시스템이 잘 작동한다고 보고 문제가 있는지 확인하면 될까요, 아니면 오류가 있다고 가정하고 결함을 찾아 나서야 할까요?</p>
+    <p className="paragraph">테스트 전략을 크게 나누면 두 가지 관점으로 설명할 수 있습니다.</p>
+    <h2 className="sectionTitle">낙관적 전략: 문제가 없으면 출시한다</h2>
+    <p className="paragraph">낙관적 전략은 시스템이 정상적으로 작동한다고 가정하고, 문제가 있다는 증거가 발견되지 않으면 제품을 출시하는 방식입니다.</p>
+    <p className="paragraph">이 방식은 테스트에서 특별한 문제가 발견되지 않았을 때 빠르게 출시할 수 있다는 장점이 있습니다. 하지만 테스트가 모든 상황을 다루지 못했다면, 발견되지 않은 결함이 제품에 남아 있을 수 있습니다. 사용자가 실제 환경에서 문제를 겪을 위험이 생기는 것입니다.</p>
+    <h2 className="sectionTitle">비관적 전략: 결함이 있다고 보고 찾아본다</h2>
+    <p className="paragraph">비관적 전략은 시스템에 오류가 있을 수 있다고 가정하고, 적극적으로 결함을 찾는 방식입니다.</p>
+    <p className="paragraph">이렇게 하면 테스트 과정에서 더 많은 문제를 발견하고, 출시 전에 고칠 가능성이 커집니다. 반면 정상적인 소프트웨어도 충분히 검증되지 않았다는 이유로 출시가 늦어지거나 보류될 수 있습니다.</p>
+    <p className="paragraph">또한 어떤 소프트웨어도 모든 결함이 없다는 사실을 완벽하게 증명하기는 어렵습니다. 따라서 “오류를 전부 찾을 때까지 출시하지 않는다”는 식으로 적용하면 현실적인 기준이 되기 어렵습니다.</p>
+    <h2 className="sectionTitle">실제 기업들은 어떻게 할까?</h2>
+    <p className="paragraph">기업들은 보통 이 방식을 “비관적 전략”이라고 부르지는 않습니다. 대신 <strong>위험 기반 테스트</strong>, <strong>출시 전 검토</strong>, <strong>독립 검증</strong>, <strong>단계적 배포</strong> 같은 절차로 구현합니다.</p>
+    <p className="paragraph">예를 들어 Microsoft는 출시 전 코드 리뷰와 자동화된 보안 검사, 침투 테스트 등을 운영합니다. 필수 검사를 통과한 빌드도 모든 사용자에게 한 번에 배포하지 않고, 내부 사용자부터 점차 대상을 넓혀 갑니다. 문제가 발견되면 영향을 더 줄이기 위한 방식입니다. <a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/msft-security-dev-lifecycle">Microsoft Security Development Lifecycle</a></p>
+    <p className="paragraph">NASA는 임무 소프트웨어의 안전성과 신뢰성을 높이기 위해 개발 조직과 독립된 조직이 검증과 확인을 수행하는 IV&amp;V(Independent Verification and Validation)를 운영합니다. 안전과 임무 성공이 중요한 소프트웨어에서 결함을 적극적으로 찾는 태도가 특히 중요하다는 점을 보여줍니다. <a href="https://www.nasa.gov/ivv-services/">NASA IV&amp;V 서비스</a></p>
+    <p className="paragraph">의료기기 소프트웨어에 관한 FDA 지침도 위험을 기준으로 검증의 범위를 정하고, 복잡성과 안전 위험이 높을수록 더 엄격한 활동을 적용하도록 안내합니다. 발견한 오류는 기록하고 분류해 검토해야 합니다. <a href="https://www.fda.gov/media/73141/download">FDA 소프트웨어 검증 지침</a></p>
+    <h2 className="sectionTitle">어느 쪽이 더 바람직할까?</h2>
+    <p className="paragraph">일반적으로는 결함이 있을 가능성을 염두에 두고 적극적으로 찾는 쪽이 더 안전합니다. 다만 모든 제품에 똑같은 수준의 테스트를 적용할 필요는 없습니다.</p>
+    <p className="paragraph">결함이 발생했을 때 사람의 안전이나 금융 정보, 개인정보에 큰 영향을 주는 기능이라면 더욱 엄격하게 검증해야 합니다. 반대로 영향이 제한적인 기능은 예상되는 위험과 테스트 비용을 함께 고려할 수 있습니다.</p>
+    <p className="paragraph">핵심은 테스트를 많이 하는 것 자체가 아니라, <strong>어떤 문제가 발생할 수 있는지 살피고 그 영향에 맞게 확인하는 것</strong>입니다. 테스트로 모든 결함이 없음을 증명할 수는 없지만, 중요한 위험을 줄이고 출시 결정을 뒷받침할 근거를 만들 수 있습니다.</p>
+    <p className="paragraph">따라서 낙관과 비관 중 하나만 고르기보다, <strong>위험이 큰 부분에는 비관적으로 접근하고, 남은 위험을 검토해 책임 있게 출시하는 것</strong>이 현실적인 테스트 전략입니다.</p>
+  </> : <>
+    <p className="paragraph">What should we check before releasing software? Should we assume the system works and look for evidence of problems, or assume defects may exist and actively try to find them?</p>
+    <p className="paragraph">Testing strategies can be described through two broad perspectives.</p>
+    <h2 className="sectionTitle">The optimistic strategy: release if no problems are found</h2>
+    <p className="paragraph">An optimistic strategy assumes the system is working correctly and releases the product if no evidence to the contrary is found.</p>
+    <p className="paragraph">The advantage is that a product can be released quickly when testing finds no major issues. But if the tests do not cover every situation, undiscovered defects may remain. Users may then encounter problems in real-world use.</p>
+    <h2 className="sectionTitle">The pessimistic strategy: assume defects may exist and look for them</h2>
+    <p className="paragraph">A pessimistic strategy assumes the system may contain errors and actively searches for defects.</p>
+    <p className="paragraph">This can uncover more problems during testing and make it more likely that they will be fixed before release. On the other hand, a perfectly usable product may be delayed or held back because it has not been verified enough.</p>
+    <p className="paragraph">It is also difficult to prove that any piece of software is completely free of defects. So “do not release until every error has been found” is not a practical standard.</p>
+    <h2 className="sectionTitle">What do companies do in practice?</h2>
+    <p className="paragraph">Companies rarely call this a “pessimistic strategy.” Instead, they put it into practice through processes such as <strong>risk-based testing</strong>, <strong>pre-release reviews</strong>, <strong>independent verification</strong>, and <strong>staged deployment</strong>.</p>
+    <p className="paragraph">For example, Microsoft uses code reviews, automated security checks, and penetration testing before release. Even after a build passes required checks, it is not sent to every customer at once. Deployment expands gradually, starting with internal users, which can limit the impact if a problem appears. <a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/msft-security-dev-lifecycle">Microsoft Security Development Lifecycle</a></p>
+    <p className="paragraph">NASA uses Independent Verification and Validation (IV&amp;V), in which an organization independent of the development team checks mission software to support safety and reliability. It shows why actively looking for defects matters especially when safety and mission success are at stake. <a href="https://www.nasa.gov/ivv-services/">NASA IV&amp;V Services</a></p>
+    <p className="paragraph">FDA guidance for medical device software also recommends setting the scope of validation according to risk, with more rigorous activities as complexity and safety risks increase. Errors found should be documented, classified, and reviewed. <a href="https://www.fda.gov/media/73141/download">FDA software validation guidance</a></p>
+    <h2 className="sectionTitle">Which strategy is preferable?</h2>
+    <p className="paragraph">In general, it is safer to keep the possibility of defects in mind and actively look for them. Still, every product does not need the same level of testing.</p>
+    <p className="paragraph">Features that could significantly affect personal safety, financial information, or personal data if they fail deserve more rigorous verification. For features with limited impact, teams can weigh the expected risks against the cost of testing.</p>
+    <p className="paragraph">The goal is not simply to run more tests. It is to <strong>consider what could go wrong and check accordingly</strong>. Testing cannot prove that no defects remain, but it can reduce important risks and provide evidence for a release decision.</p>
+    <p className="paragraph">Rather than choosing optimism or pessimism alone, a practical strategy is to <strong>take a pessimistic approach to high-risk areas, assess the remaining risks, and release responsibly</strong>.</p>
+  </>}</div>
+}
+
 function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: boolean; language: Language; text: LocalizedText }) {
   return (
     <>
@@ -595,7 +767,7 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
             <div className="byline">
               <div className="avatar" aria-hidden="true">떨</div>
               <div className="bylineText">
-                <span className="authorName">떨스데이</span>
+                <span className="authorName">{language === 'en' ? 'Thursday' : '떨스데이'}</span>
                 <span className="muted">{getPostDate(post, text)}</span>
               </div>
             </div>
@@ -608,6 +780,12 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               <ShiftLeftArticle isDark={isDark} language={language} text={text} />
             ) : post.slug === 'dishwashing-detergent-necessary' ? (
               <DishwashingArticle language={language} />
+            ) : post.slug === 'react-state-transition-testing' ? (
+              <StateTransitionArticle isDark={isDark} language={language} />
+            ) : post.slug === 'verification-validation' ? (
+              <VerificationArticle language={language} />
+            ) : post.slug === 'optimistic-pessimistic-testing' ? (
+              <TestingStrategyArticle language={language} />
             ) : post.slug === 'json-parse-stringify' ? (
               <MigratedArticle isDark={isDark} text={text} />
             ) : <div className="body">
