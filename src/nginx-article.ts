@@ -2,22 +2,13 @@ import type { Language } from './i18n'
 
 export const nginxArticle: Record<Language, string> = {
   ko: String.raw`
-로컬에서 실행 중인 nginx의 <code>worker_connections</code>가 실제로 어떤 의미인지 궁금해졌습니다. 워커 하나와 연결 수 10개로 설정한 뒤 ApacheBench로 요청을 보내 봤습니다. 결과는 “10명까지 허용, 11명부터 거부”처럼 깔끔하게 나뉘지 않았습니다. 부하 테스트 도구가 무엇을 측정하는지 함께 봐야 했습니다.
+Nginx의 <code>keepalive_timeout</code>을 <code>0</code>에서 <code>10</code>으로 바꾸고 ApacheBench(<code>ab</code>)를 실행했더니, 오히려 실패 요청이 늘었습니다. Keep-Alive는 연결을 재사용해 더 효율적이라고 알고 있었는데, 로컬 테스트에서는 왜 반대처럼 보였을까요?
 
-## Docker Compose로 nginx 설정하기
-Compose 서비스에서 8888번 포트를 열고, 호스트의 설정 파일을 공식 nginx 이미지 안에 마운트했습니다.
+이번 실험에서는 Keep-Alive 자체의 장점보다 <code>worker_connections</code> 한도가 먼저 문제가 됐습니다.
 
-~~~yaml
-services:
-  nginx:
-    image: nginx:stable-trixie-perl
-    ports:
-      - "8888:80"
-    volumes:
-      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
-~~~
+## 테스트 설정
 
-테스트에 사용한 핵심 설정은 다음과 같습니다.
+테스트는 Docker의 Nginx 기본 페이지에 HTTP로 보냈습니다. 핵심 설정은 워커 하나, 연결 한도 10, Keep-Alive 타임아웃 10초였습니다.
 
 ~~~nginx
 worker_processes 1;
@@ -27,70 +18,85 @@ events {
 }
 
 http {
-    keepalive_timeout 0;
-    # 나머지 HTTP 설정과 기본 서버 설정...
+    keepalive_timeout 10;
 }
 ~~~
 
-<code>worker_connections</code>는 워커 하나가 동시에 열 수 있는 연결 수의 상한입니다. 브라우저 연결만 세는 값이 아닙니다. 워커를 하나 두고 10으로 설정했다고 해서 클라이언트 요청 10개가 항상 성공한다는 보장은 없습니다. 자세한 내용은 nginx 공식 문서(https://nginx.org/en/docs/ngx_core_module.html)에서 확인할 수 있습니다.
-
-## ApacheBench로 요청 보내기
-ApacheBench, 줄여서 <code>ab</code>는 전체 요청 수와 동시에 보낼 요청 수를 지정하는 부하 테스트 도구입니다.
+사용한 명령은 다음과 같습니다.
 
 ~~~bash
-ab -n 200 -c 10 http://localhost:8888/
+ab -k -n 200 -c 8 http://localhost:8888/
 ~~~
 
-<code>-n 200</code>은 총 200개 요청, <code>-c 10</code>은 동시성 목표를 10으로 설정합니다. nginx 기본 환영 페이지를 대상으로 값을 바꿔 가며 실행했습니다.
+<code>-n 200</code>은 총 200개 요청, <code>-c 8</code>은 동시에 보낼 요청 수를 최대 8개로 설정합니다. <code>-k</code>는 HTTP Keep-Alive를 요청해 연결을 재사용합니다. <code>ab</code> 하나를 실행해도 동시 요청을 위해 보통 별도의 TCP 연결을 최대 8개 사용합니다. 연결마다 클라이언트 쪽 출발지 포트가 달라 서로 다른 TCP 연결입니다. 200개 요청을 이 연결들에 나눠 보내고, Keep-Alive가 유지되는 동안 같은 연결로 다음 요청을 보냅니다.
 
-- <code>-c 8</code>: 다섯 번 실행했고, 모두 실패가 없었습니다.
-- <code>-c 10</code>: 처음에는 실패가 없었지만, 다시 실행했을 때는 1~2개가 실패하기도 했습니다.
-- <code>-c 11</code>: 한 번 실행에서 실패 1개가 기록됐습니다.
-- <code>-c 20</code>: 한 번 실행에서 실패 40개가 기록됐습니다.
-- <code>-c 30</code>: 한 번 실행에서 실패 72개가 기록됐습니다.
+<code>-c 8</code>이 테스트 내내 포트를 정확히 8개만 쓴다는 뜻은 아닙니다. 서버가 연결을 닫거나 연결이 끊겨 새 TCP 연결을 만들면 새 출발지 포트를 사용할 수 있습니다. 서버 쪽 포트는 계속 8888입니다.
 
-실패 유형을 확인하는 것이 중요합니다. ApacheBench는 이 실패를 모두 <code>Length</code>로 분류했고, 연결(Connect), 수신(Receive), 예외(Exceptions) 실패는 0이라고 표시했습니다. 첫 응답을 기준으로 본문 길이 896바이트를 예상했는데 일부 응답의 길이가 달랐다는 뜻입니다. 이 출력만으로 HTTP 상태 코드나 nginx가 명시적으로 연결을 거부했는지까지 알 수는 없습니다.
+## <code>Length</code> 실패는 상태 코드 실패와 다르다
 
-## nginx 로그 확인하기
-동시성을 높여 실행했을 때 nginx 로그에 다음 경고가 남았습니다.
+한 실행에서는 다음 결과가 나왔습니다.
+
+~~~text
+Complete requests:      200
+Failed requests:        43
+  (Connect: 0, Receive: 0, Length: 43, Exceptions: 0)
+Keep-Alive requests:    157
+Document Length:        896 bytes
+HTML transferred:       140672 bytes
+~~~
+
+ApacheBench의 <code>Length</code> 실패는 응답 본문 길이가 첫 응답에서 확인한 길이와 달랐다는 의미입니다. 이 항목만으로 해당 응답의 HTTP 상태 코드가 <code>200 OK</code>가 아니었다고 단정할 수는 없습니다. 자세한 내용은 [ApacheBench 문서](https://httpd.apache.org/docs/2.4/programs/ab.html.en)를 참고하세요.
+
+<code>ab -v 4</code> 출력을 파일에 저장해 확인했습니다.
+
+~~~bash
+ab -v 4 -k -n 200 -c 8 http://localhost:8888/ 2>&1 | tee /tmp/ab-debug.log
+~~~
+
+로그에는 응답 157건이 출력됐습니다. 모두 <code>200 OK</code>였고 <code>Content-Length</code>는 896바이트였습니다. 나머지 43건은 파일에 응답 헤더나 본문이 남아 있지 않았습니다. 따라서 빠진 요청 각각의 상태 코드와 응답 내용은 이 파일만으로 확인할 수 없습니다.
+
+## Nginx 로그에서 찾은 연결 한도 경고
+
+같은 테스트 시간대에 Nginx는 다음 경고를 남겼습니다.
 
 ~~~text
 10 worker_connections are not enough, reusing connections
 ~~~
 
-테스트 중 워커의 연결 슬롯이 부족해졌고, nginx가 재사용 가능한 연결을 확보하려 했다는 점은 확인할 수 있습니다. 확인한 액세스 로그 항목은 <code>200</code> 응답과 본문 896바이트였습니다. 하지만 액세스 로그만으로 ApacheBench에서 길이 실패로 분류한 모든 응답의 상태와 본문을 알 수는 없습니다. 두 결과를 함께 참고해야 합니다.
-
-## 이 테스트로 알 수 있는 것과 없는 것
-동시성을 높인 요청에서 현재 설정의 연결 한도에 도달했다는 사실은 확인했습니다. 하지만 최대 동시 사용자 수를 정확히 구한 것은 아닙니다. 기본 정적 페이지는 몇 밀리초 안에 응답하므로 연결이 빠르게 생겼다가 닫힙니다. 따라서 <code>-c 30</code>은 동시 요청 목표일 뿐, nginx에 완전히 연결된 클라이언트 30개가 일정 시간 함께 유지됐다는 뜻은 아닙니다.
-
-<code>keepalive_timeout 0</code>은 응답 후 클라이언트 연결을 유휴 상태로 유지해 재사용하는 동작을 끕니다. 요청을 읽거나 응답을 보내는 도중의 연결까지 없애지는 않습니다. nginx가 프록시 역할을 하면 업스트림 연결도 <code>worker_connections</code>에 포함됩니다.
-
-비교하려면 같은 명령을 여러 번 실행하고, ApacheBench의 실패 유형과 실행 시각의 nginx 경고를 함께 기록합니다.
+컨테이너 로그는 다음 명령으로 확인할 수 있습니다.
 
 ~~~bash
-ab -n 200 -c 8 http://localhost:8888/
-docker compose logs --tail=100 nginx
+docker compose logs --since 1m nginx
 ~~~
 
-실제 연결 처리 한도를 측정하려면 요청 연결을 더 오래 유지하고 동시성을 조금씩 높이는 편이 낫습니다. 빠른 정적 페이지는 간단한 상태 확인에는 유용하지만, 안정적인 최대 연결 수를 재기에는 적합하지 않습니다. 이번 실험에서 말할 수 있는 결론은 더 제한적입니다. 동시 요청 8개 조건에서는 다섯 차례 모두 실패가 없었습니다. 반면 동시성을 더 높인 테스트에서는 본문 길이 실패가 나타났고, nginx는 연결 슬롯 10개가 부족하다는 경고를 남겼습니다.
+<code>worker_connections</code>는 워커가 동시에 관리할 수 있는 연결 수의 상한입니다. 클라이언트 연결만 세는 값이 아니며, 워커의 연결 한도가 클라이언트 동시 연결 수와 같다는 보장도 없습니다. Nginx 공식 문서도 프록시 서버 연결 등 워커가 관리하는 다른 연결을 포함한다고 설명합니다: https://nginx.org/en/docs/ngx_core_module.html#worker_connections
+
+이 테스트에서는 워커 하나에 연결 한도 10을 두고, 동시 요청 8개를 보냈습니다. Nginx가 실제로 연결 부족 경고를 남겼으므로, 실행 중 워커의 연결 한도에 부딪혔다고 볼 근거가 있습니다. 다만 이 경고만으로 실패한 요청 43개 각각에 어떤 응답이 갔는지까지 알 수는 없습니다.
+
+## 왜 <code>keepalive_timeout 0</code>에서 실패가 줄 수 있나
+
+<code>keepalive_timeout 10</code>은 응답을 마친 연결이 유휴 상태가 되면 최대 10초 동안 열어 두는 설정입니다. 그 연결은 같은 TCP 연결을 다시 쓰려는 클라이언트가 재사용합니다. Nginx는 로그인 계정이나 사람을 기준으로 연결을 구분하지 않습니다. TCP 연결은 클라이언트의 IP 주소와 포트, 서버의 IP 주소와 포트 조합으로 식별됩니다. 따라서 다른 클라이언트가 기존 소켓을 가져다 쓸 수 없고, 같은 사용자라도 새 TCP 연결을 열면 별도 연결로 취급됩니다.
+
+연결 한도가 빠듯한 상황에서 유휴 Keep-Alive 연결이 남아 있으면 새 TCP 연결이 쓸 자리가 줄어들 수 있습니다. 반대로 <code>keepalive_timeout 0</code>이면 응답 후 연결을 닫아 자리를 더 빨리 비웁니다. 그래서 낮은 연결 한도와 동시 부하가 겹친 테스트에서는 <code>0</code>일 때 실패가 더 적게 관찰될 수 있습니다.
+
+이 결과는 Keep-Alive가 본래 느리다는 뜻이 아닙니다. 연결 한도가 충분한 환경에서는 Keep-Alive가 연결을 다시 만드는 비용을 줄일 수 있습니다. 이번 결과는 연결 한도 10인 워커에 동시 요청 8개를 보내면서, 연결 재사용과 낮은 연결 한도의 영향을 함께 받은 사례입니다.
+
+## 이 테스트로 알 수 있는 것
+
+확인한 것은 동시 부하 중 Nginx가 연결 부족 경고를 남겼고, ApacheBench가 일부 응답 길이를 실패로 집계했다는 점입니다. 실패한 43건의 HTTP 상태 코드와 본문은 verbose 출력에 남지 않아 확인할 수 없었습니다. 따라서 이를 모두 특정 상태 코드 응답이라고 부르거나, Keep-Alive 하나만 실패 원인이라고 단정할 수는 없습니다.
+
+또한 이 명령은 <code>http://</code> 주소를 사용했으므로 TLS 핸드셰이크 비용을 측정한 테스트가 아닙니다. TLS 비용을 비교하려면 HTTPS 주소로 별도 테스트하되, 연결 한도와 동시성 같은 조건을 통제해야 합니다.
+
+Keep-Alive 효과를 비교할 때는 충분한 <code>worker_connections</code>를 설정하고, 같은 요청 수와 동시성으로 여러 번 실행하는 편이 좋습니다. Nginx 경고와 ApacheBench 실패가 남아 있다면 먼저 연결 한도 문제를 분리해야 합니다.
 `,
   en: String.raw`
-I wanted to see what <code>worker_connections</code> means in practice, so I configured a local nginx container with one worker and a connection limit of ten, then sent requests with ApacheBench. The results were less like a clean “ten users allowed, eleven rejected” threshold and more like a reminder to understand what the tool is measuring.
+I changed Nginx's <code>keepalive_timeout</code> from <code>0</code> to <code>10</code> and ran ApacheBench (<code>ab</code>). The number of failed requests went up. Keep-Alive is supposed to reuse connections and improve efficiency, so why did the local test seem to show the opposite?
 
-## Put nginx under Docker Compose
-The Compose service publishes port 8888 and mounts a configuration file into the official nginx image:
+In this experiment, the <code>worker_connections</code> limit became a problem before the benefit of Keep-Alive could be measured.
 
-~~~yaml
-services:
-  nginx:
-    image: nginx:stable-trixie-perl
-    ports:
-      - "8888:80"
-    volumes:
-      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
-~~~
+## Test setup
 
-The relevant nginx settings were:
+The test sent HTTP requests to the default Nginx page in Docker. The relevant settings were one worker, a connection limit of ten, and a ten-second Keep-Alive timeout.
 
 ~~~nginx
 worker_processes 1;
@@ -100,51 +106,75 @@ events {
 }
 
 http {
-    keepalive_timeout 0;
-    # Other HTTP settings and the default server configuration...
+    keepalive_timeout 10;
 }
 ~~~
 
-<code>worker_connections</code> sets the maximum number of simultaneous connections for each worker. It covers all connections handled by that worker, not only browser connections. With one worker, ten is the worker's total connection limit; it is not a promise that ten client requests will always succeed. See the nginx reference at https://nginx.org/en/docs/ngx_core_module.html.
-
-## Send requests with ApacheBench
-ApacheBench, or <code>ab</code>, sends a chosen total number of requests and runs up to a chosen number concurrently. For example:
+I used this command:
 
 ~~~bash
-ab -n 200 -c 10 http://localhost:8888/
+ab -k -n 200 -c 8 http://localhost:8888/
 ~~~
 
-Here <code>-n 200</code> means 200 requests in total and <code>-c 10</code> sets a concurrency target of ten. I tried several values against nginx's default static welcome page:
+<code>-n 200</code> sets 200 requests in total, and <code>-c 8</code> sets a maximum concurrency of eight requests. <code>-k</code> asks for HTTP Keep-Alive so connections can be reused. Even though <code>ab</code> runs as one process, it normally uses up to eight separate TCP connections for concurrent requests. Each connection has a different client-side source port, so each is a distinct TCP connection. The 200 requests are distributed across these connections, and while Keep-Alive remains active, the next request uses the same connection.
 
-- At <code>-c 8</code>, all five runs completed with no failed requests.
-- At <code>-c 10</code>, an early run had no failures, while later runs sometimes had one or two.
-- At <code>-c 11</code>, one run reported one failed request.
-- At <code>-c 20</code>, one run reported 40 failed requests.
-- At <code>-c 30</code>, one run reported 72 failed requests.
+<code>-c 8</code> does not mean the test uses exactly eight ports for its entire duration. If the server closes a connection or it is interrupted, <code>ab</code> can open a new TCP connection with a new source port. The server-side port remains 8888.
 
-The failure category matters. ApacheBench reported these as <code>Length</code> failures, with zero connect, receive, or exception failures. It expected an 896-byte response body, based on the first response, and some responses differed in length. That output alone does not identify their HTTP status or prove that nginx explicitly rejected them.
+## A <code>Length</code> failure is not the same as a status-code failure
 
-## Check nginx's own log
-During the higher-concurrency run, nginx recorded this warning:
+One run produced this output:
+
+~~~text
+Complete requests:      200
+Failed requests:        43
+  (Connect: 0, Receive: 0, Length: 43, Exceptions: 0)
+Keep-Alive requests:    157
+Document Length:        896 bytes
+HTML transferred:       140672 bytes
+~~~
+
+An ApacheBench <code>Length</code> failure means the response body length differed from the length observed in the first response. This field alone does not prove that the HTTP status was anything other than <code>200 OK</code>. See the [ApacheBench documentation](https://httpd.apache.org/docs/2.4/programs/ab.html.en) for details.
+
+I saved verbose output from <code>ab -v 4</code> to a file:
+
+~~~bash
+ab -v 4 -k -n 200 -c 8 http://localhost:8888/ 2>&1 | tee /tmp/ab-debug.log
+~~~
+
+The log showed 157 responses. Every one was <code>200 OK</code> with a <code>Content-Length</code> of 896 bytes. The other 43 requests had no response headers or body recorded in the file. Their individual status codes and response contents cannot be determined from this file.
+
+## The connection-limit warning in Nginx's log
+
+Around the same test, Nginx logged this warning:
 
 ~~~text
 10 worker_connections are not enough, reusing connections
 ~~~
 
-This confirms that the worker ran out of available connection slots during the test and nginx tried to reclaim reusable connections. The access log entries I inspected showed <code>200</code> responses with 896-byte bodies. They do not tell us the status and body of every ApacheBench length failure, so the benchmark summary and access log are complementary evidence.
-
-## What the test does and does not show
-The observations show that this configuration reached its connection limit under the higher-concurrency bursts. They do not establish a precise maximum number of simultaneous users. The static page responds in a few milliseconds, so connections turn over quickly; <code>-c 30</code> is a request concurrency setting, not a guarantee that thirty fully established client connections remained open together for a measurable period.
-
-Setting <code>keepalive_timeout 0</code> disables idle client keep-alive reuse, but it does not remove connections while nginx is still receiving or sending a response. Also, <code>worker_connections</code> counts the worker's connections as a whole, including upstream connections when nginx proxies traffic.
-
-For a useful comparison, repeat the same command several times and record both ApacheBench's failure categories and the nginx warning at the time of the run:
+The container log can be inspected with:
 
 ~~~bash
-ab -n 200 -c 8 http://localhost:8888/
-docker compose logs --tail=100 nginx
+docker compose logs --since 1m nginx
 ~~~
 
-For an actual connection-capacity experiment, hold requests open for longer, then increase concurrency in small increments. A fast static page is useful for a quick smoke test, but it is a poor way to measure a stable maximum number of open connections. The result of this experiment is more modest and still useful: all five runs at concurrency eight completed without failures. Higher-concurrency runs produced body-length failures, and nginx logged that its ten connection slots were exhausted.
+<code>worker_connections</code> sets the maximum number of connections a worker can manage simultaneously. It does not count only client connections, and the worker limit is not a guarantee of the same number of simultaneous client connections. The Nginx documentation notes that other connections managed by the worker, such as connections to proxied servers, are included: https://nginx.org/en/docs/ngx_core_module.html#worker_connections
+
+This test used a worker limit of ten and sent eight concurrent requests. Since Nginx logged a connection-shortage warning, there is evidence that the worker hit its connection limit during the run. The warning does not tell us the individual response received by each of the 43 failed requests.
+
+## Why <code>keepalive_timeout 0</code> can show fewer failures
+
+<code>keepalive_timeout 10</code> keeps a connection open for up to ten seconds when it becomes idle after a response. The same client can reuse that TCP connection for its next request. Nginx does not identify connections by login account or person. A TCP connection is identified by the combination of the client's IP address and port and the server's IP address and port. Another client cannot take over an existing socket; even the same person gets a separate connection when opening a new TCP connection.
+
+When the connection limit is tight, idle Keep-Alive connections can leave fewer slots for new TCP connections. With <code>keepalive_timeout 0</code>, Nginx closes the connection after the response and frees its slot sooner. That can result in fewer failures in a test where concurrency is high relative to the connection limit.
+
+This does not mean Keep-Alive is inherently slower. With enough connection capacity, Keep-Alive can reduce the cost of creating new connections. This run combined connection reuse with a low worker limit of ten and eight concurrent requests.
+
+## What this test tells us
+
+We observed an Nginx connection-shortage warning during concurrent load, and ApacheBench classified some responses as length failures. The verbose output did not record the HTTP status codes or bodies for the 43 failed requests. So we cannot label every one as a particular HTTP status or conclude that Keep-Alive alone caused the failures.
+
+This command also used an <code>http://</code> URL, so it did not measure TLS handshake cost. To compare TLS costs, run a separate test against an HTTPS URL while controlling conditions such as the connection limit and concurrency.
+
+For a Keep-Alive comparison, set <code>worker_connections</code> high enough and repeat runs with the same request count and concurrency. If Nginx warnings or ApacheBench failures remain, isolate the connection-limit issue first.
 `,
 }
