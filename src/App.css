@@ -294,6 +294,38 @@
   line-height: 1.6;
 }
 
+.lessonActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+}
+
+.lessonButton {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 7px;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lessonButton:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.englishScript {
+  margin: 18px 0 30px;
+  padding: 2px 18px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;

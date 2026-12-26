@@ -107,7 +107,8 @@ function App() {
 
 type BlogPost = (typeof posts)[number]
 
-function getPostTitle(post: BlogPost, text: LocalizedText) {
+function getPostTitle(post: BlogPost, text: LocalizedText, language: Language = 'ko') {
+  if (post.slug === 'first-day-as-a-therapist-joke') return language === 'en' ? 'My First Day as a Therapist' : '상담사로 일한 첫날, 왜 웃음이 날까?'
   if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingTitle
   if (post.slug === 'git-worktree-background') return text.worktreeTitle
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectTitle
@@ -119,7 +120,8 @@ function getPostTitle(post: BlogPost, text: LocalizedText) {
   return text.title
 }
 
-function getPostSummary(post: BlogPost, text: LocalizedText) {
+function getPostSummary(post: BlogPost, text: LocalizedText, language: Language = 'ko') {
+  if (post.slug === 'first-day-as-a-therapist-joke') return language === 'en' ? 'A short English lesson on an absurd roast, exaggeration, and comic contrast.' : '커튼을 닫으려고 집에 침입한다는 황당한 농담으로 배우는 영어 표현'
   if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingSummary
   if (post.slug === 'git-worktree-background') return text.worktreeSummary
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectSummary
@@ -132,6 +134,7 @@ function getPostSummary(post: BlogPost, text: LocalizedText) {
 }
 
 function getPostDate(post: BlogPost, text: LocalizedText) {
+  if (post.slug === 'first-day-as-a-therapist-joke') return '2026.12.26'
   if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingDate
   if (post.slug === 'git-worktree-background') return text.worktreeDate
   if (post.slug === 'preconnect-keep-alive-cors') return text.preconnectDate
@@ -143,7 +146,8 @@ function getPostDate(post: BlogPost, text: LocalizedText) {
   return text.date
 }
 
-function getPostCategory(post: BlogPost, text: LocalizedText) {
+function getPostCategory(post: BlogPost, text: LocalizedText, language: Language = 'ko') {
+  if (post.slug === 'first-day-as-a-therapist-joke') return language === 'en' ? 'English' : '영어 공부'
   if (post.slug === 'dishwashing-detergent-necessary') return text.dishwashingCategory
   if (post.slug === 'verification-validation') return text.verificationCategory
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyCategory
@@ -158,9 +162,9 @@ function PostListPage({ language, text }: { language: Language; text: LocalizedT
       <div className="homeList">
         {[...posts].reverse().map((post) => (
           <NavLink key={post.slug} className="homePostCard" to={`/${language}/posts/${post.slug}`}>
-            <span className="homePostCategory">{getPostCategory(post, text)}</span>
-            <span className="homePostTitle">{getPostTitle(post, text)}</span>
-            <span className="homePostSummary">{getPostSummary(post, text)}</span>
+            <span className="homePostCategory">{getPostCategory(post, text, language)}</span>
+            <span className="homePostTitle">{getPostTitle(post, text, language)}</span>
+            <span className="homePostSummary">{getPostSummary(post, text, language)}</span>
             <span className="homePostDate">{getPostDate(post, text)}</span>
           </NavLink>
         ))}
@@ -791,13 +795,69 @@ function TestingStrategyArticle({ language }: { language: Language }) {
   </>}</div>
 }
 
+function TherapistJokeArticle({ language }: { language: Language }) {
+  const [showEnglish, setShowEnglish] = useState(false)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const english = 'POV: My first day as a therapist. She told me that I was so ugly that people broke into my house just to close the curtains.'
+
+  const playEnglish = async () => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (isSpeaking) {
+      audio.pause()
+      setIsSpeaking(false)
+      return
+    }
+    try {
+      await audio.play()
+      setIsSpeaking(true)
+    } catch {
+      setIsSpeaking(false)
+    }
+  }
+
+  return <div className="body">
+    {language === 'ko' ? <>
+      <p className="paragraph">오늘의 짧은 영어 농담을 먼저 한국어로 읽어볼게요.</p>
+      <blockquote className="quote">내 상담사 첫날. 그녀가 그러더라. “네가 너무 못생겨서 사람들이 커튼 닫으려고 네 집에 침입한대.”</blockquote>
+      <div className="lessonActions">
+        <button className="lessonButton" type="button" aria-expanded={showEnglish} onClick={() => setShowEnglish((visible) => !visible)}>{showEnglish ? '영어 스크립트 닫기' : '영어 보기'}</button>
+        <button className="lessonButton" type="button" onClick={playEnglish}>{isSpeaking ? '■ 영어 멈추기' : '🔊 영어 듣기'}</button>
+        <audio ref={audioRef} src="/audio/therapist-joke.wav" preload="metadata" onEnded={() => setIsSpeaking(false)} onPause={() => setIsSpeaking(false)} onPlay={() => setIsSpeaking(true)} />
+      </div>
+      {showEnglish && <div className="englishScript" lang="en"><p className="paragraph">{english}</p></div>}
+      <h2 className="sectionTitle">왜 웃길까?</h2>
+      <p className="paragraph">상담 첫날이라 진지한 사연을 들을 것 같은데, 돌아온 말은 황당할 만큼 독한 외모 농담이에요. 못생겼다는 말을 한 번 더 비튼 셈이죠. 도둑이 물건을 훔치러 온 게 아니라, 화자의 얼굴을 가리려고 커튼을 닫으러 집에 침입한다는 과장된 그림이 웃음을 만듭니다.</p>
+      <p className="paragraph">“사람들이 집에 침입한다”는 위협적인 상황과 “커튼을 닫는다”는 사소한 행동이 부딪히는 것도 포인트예요. 큰일처럼 시작해서 말도 안 되는 이유로 끝나는 반전이죠.</p>
+      <h2 className="sectionTitle">표현 살펴보기</h2>
+      <ul>
+        <li><strong>POV</strong>: “~의 시점에서”라는 뜻이에요. 인터넷 밈이나 짧은 영상의 상황을 소개할 때 자주 씁니다.</li>
+        <li><strong>so ugly that ...</strong>: “너무 못생겨서 …할 정도”처럼 결과를 강조하는 표현이에요.</li>
+        <li><strong>break into my house</strong>: “우리 집에 침입하다”라는 뜻이에요. <em>break into</em>는 건물이나 공간에 무단으로 들어가는 표현입니다.</li>
+        <li><strong>just to close the curtains</strong>: “그저 커튼을 닫으려고”예요. <em>just to</em>가 침입의 황당한 목적을 강조합니다.</li>
+      </ul>
+      <p className="paragraph">영어 스크립트를 펼쳐 문장을 확인하고, 듣기 버튼으로 자연스러운 영어 음성을 들어보세요. 들은 뒤 한 문장씩 따라 읽어보면 표현과 발음을 함께 익히는 데 도움이 됩니다.</p>
+    </> : <>
+      <p className="paragraph">A short joke about a therapist’s first day, an outrageous insult, and an unexpected reason to break into someone’s house.</p>
+      <div className="lessonActions"><button className="lessonButton" type="button" aria-expanded={showEnglish} onClick={() => setShowEnglish((visible) => !visible)}>{showEnglish ? 'Hide English script' : 'Show English'}</button><button className="lessonButton" type="button" onClick={playEnglish}>{isSpeaking ? '■ Stop audio' : '🔊 Listen'}</button><audio ref={audioRef} src="/audio/therapist-joke.wav" preload="metadata" onEnded={() => setIsSpeaking(false)} onPause={() => setIsSpeaking(false)} onPlay={() => setIsSpeaking(true)} /></div>
+      {showEnglish && <div className="englishScript" lang="en"><p className="paragraph">{english}</p></div>}
+      <h2 className="sectionTitle">Why is it funny?</h2>
+      <p className="paragraph">The setup sounds serious: it is the narrator’s first day as a therapist. Then comes an absurdly harsh roast. The speaker is so “ugly” that burglars supposedly break in for the opposite of a burglary: they close the curtains to avoid seeing the speaker.</p>
+      <p className="paragraph">The joke also pairs a dramatic event, breaking into a house, with a tiny and ridiculous goal, closing the curtains. That mismatch creates the punchline.</p>
+      <h2 className="sectionTitle">Useful expressions</h2>
+      <ul><li><strong>POV</strong> means “point of view.” It often introduces a scenario in memes and short videos.</li><li><strong>so ugly that ...</strong> uses <em>so ... that</em> to emphasize a result.</li><li><strong>break into my house</strong> means to enter someone’s home illegally.</li><li><strong>just to close the curtains</strong> gives the ridiculous purpose. Here, <em>just to</em> makes the contrast sharper.</li></ul>
+    </>}
+  </div>
+}
+
 function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: boolean; language: Language; text: LocalizedText }) {
   return (
     <>
       <div className="content">
           <article className="article">
-            <span className="category">{getPostCategory(post, text)}</span>
-            <h1 className="title">{getPostTitle(post, text)}</h1>
+            <span className="category">{getPostCategory(post, text, language)}</span>
+            <h1 className="title">{getPostTitle(post, text, language)}</h1>
             <div className="byline">
               <div className="avatar" aria-hidden="true">떨</div>
               <div className="bylineText">
@@ -806,7 +866,9 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               </div>
             </div>
 
-            {post.slug === 'preconnect-keep-alive-cors' ? (
+            {post.slug === 'first-day-as-a-therapist-joke' ? (
+              <TherapistJokeArticle language={language} />
+            ) : post.slug === 'preconnect-keep-alive-cors' ? (
               <PreconnectArticle isDark={isDark} language={language} text={text} />
             ) : post.slug === 'git-worktree-background' ? (
               <WorktreeArticle isDark={isDark} language={language} text={text} />
