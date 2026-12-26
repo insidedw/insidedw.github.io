@@ -282,7 +282,7 @@ function LocalizedArticleBody({ markdown, isDark, text }: { markdown: string; is
   const renderTextBlock = (block: string, index: number) => {
     const lines = block.split('\n')
     const firstLine = lines[0]
-    if (firstLine.startsWith('## ')) return <h2 className="sectionTitle" key={index}>{firstLine.slice(3)}</h2>
+    if (firstLine.startsWith('## ')) return <h2 className="sectionTitle" key={index}>{renderInline(firstLine.slice(3))}</h2>
     if (lines.every((line) => /^\d+\. /.test(line))) {
       return <ol key={index}>{lines.map((line) => <li key={line}>{renderInline(line.replace(/^\d+\. /, ''))}</li>)}</ol>
     }
