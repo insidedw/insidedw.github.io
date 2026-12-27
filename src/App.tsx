@@ -3,7 +3,7 @@ import { Highlight, themes } from 'prism-react-renderer'
 import mermaid from 'mermaid'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
-import { articleTranslations } from './article-translations'
+import { articleTranslations, koreanArticles } from './article-translations'
 import { nginxArticle } from './nginx-article'
 import { languageNames, loadMessages, normalizeLanguage, type Language, type LocalizedText } from './i18n'
 import posts from './posts.json'
@@ -117,6 +117,7 @@ function getPostTitle(post: BlogPost, text: LocalizedText, language: Language = 
   if (post.slug === 'verification-validation') return text.verificationTitle
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyTitle
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsTitle
+  if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestTitle
   return text.title
 }
 
@@ -130,6 +131,7 @@ function getPostSummary(post: BlogPost, text: LocalizedText, language: Language 
   if (post.slug === 'verification-validation') return text.verificationSummary
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategySummary
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsSummary
+  if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestSummary
   return text.summary
 }
 
@@ -143,6 +145,7 @@ function getPostDate(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'verification-validation') return text.verificationDate
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyDate
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsDate
+  if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestDate
   return text.date
 }
 
@@ -152,6 +155,7 @@ function getPostCategory(post: BlogPost, text: LocalizedText, language: Language
   if (post.slug === 'verification-validation') return text.verificationCategory
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyCategory
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsCategory
+  if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestCategory
   return text.category
 }
 
@@ -884,6 +888,8 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               <TestingStrategyArticle language={language} />
             ) : post.slug === 'nginx-worker-connections-load-test' ? (
               <LocalizedArticleBody markdown={nginxArticle[language]} isDark={isDark} text={text} />
+            ) : post.slug === 'unit-test-scope-and-mocks' ? (
+              <LocalizedArticleBody markdown={language === 'ko' ? koreanArticles['unit-test-scope-and-mocks'] : articleTranslations.en['unit-test-scope-and-mocks']} isDark={isDark} text={text} />
             ) : post.slug === 'json-parse-stringify' ? (
               <MigratedArticle isDark={isDark} text={text} />
             ) : <div className="body">
