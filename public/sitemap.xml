@@ -460,4 +460,49 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/first-day-as-a-therapist-joke" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/first-day-as-a-therapist-joke" />
   </url>
+  <url>
+    <loc>https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/en/posts/unit-test-scope-and-mocks</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/zh-cn/posts/unit-test-scope-and-mocks</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/zh-tw/posts/unit-test-scope-and-mocks</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+  </url>
+  <url>
+    <loc>https://insidedw.github.io/ja/posts/unit-test-scope-and-mocks</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://insidedw.github.io/en/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://insidedw.github.io/zh-cn/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://insidedw.github.io/zh-tw/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://insidedw.github.io/ja/posts/unit-test-scope-and-mocks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://insidedw.github.io/ko/posts/unit-test-scope-and-mocks" />
+  </url>
 </urlset>

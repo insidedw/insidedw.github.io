@@ -53,6 +53,8 @@ function App() {
     const slug = location.pathname.match(/\/posts\/([^/]+)/)?.[1] ?? posts[0].slug
     const destination = location.pathname.includes('/posts/')
       ? `/${nextLanguage}/posts/${slug}`
+      : location.pathname.endsWith('/now')
+        ? `/${nextLanguage}/now`
       : `/${nextLanguage}`
     navigate(destination)
   }
@@ -66,6 +68,7 @@ function App() {
         <header className="header">
           <NavLink to={`/${language}`} style={{ color: 'inherit', textDecoration: 'none' }}><span className="brand">{text.siteName}</span></NavLink>
           <nav className="nav" aria-label={text.navPosts}>
+            <NavLink className="nowNavLink" to={`/${language}/now`}>{text.nowLabel}</NavLink>
             <select id="language-select" className="languageSelect" value={language} aria-label="Language" onChange={(event) => switchLanguage(event.target.value as Language)}>
               {Object.entries(languageNames).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
             </select>
@@ -90,6 +93,8 @@ function App() {
               <Route path="/" element={<PostListPage language={language} text={text} />} />
               <Route path="/ko" element={<LanguageHome language="ko" text={text} />} />
               <Route path="/en" element={<LanguageHome language="en" text={text} />} />
+              <Route path="/ko/now" element={<NowPage text={text} />} />
+              <Route path="/en/now" element={<NowPage text={text} />} />
               <Route path="/ko/posts/:slug" element={<PostRoute isDark={isDark} language="ko" text={text} />} />
               <Route path="/en/posts/:slug" element={<PostRoute isDark={isDark} language="en" text={text} />} />
               <Route path="/posts/:slug" element={<PostRoute isDark={isDark} language="ko" text={text} />} />
@@ -173,6 +178,76 @@ function PostListPage({ language, text }: { language: Language; text: LocalizedT
           </NavLink>
         ))}
       </div>
+    </section>
+  )
+}
+
+function NowPage({ text }: { text: LocalizedText }) {
+  return (
+    <section className="nowPage" aria-label={text.nowLabel}>
+      <h1 className="title">{text.nowLabel}</h1>
+      <ol className="nowTimeline">
+        <li className="nowTimelineItem">
+          <article className="nowCard">
+            <div className="nowCardHead">
+              <time className="nowDate" dateTime="2026-12-28">2026년 12월 28일쯤</time>
+            </div>
+            <div className="nowCardContent">
+              <p className="nowCardBody">아이들 취침 시간을 저녁 7시에서 7시 30분으로 변경<br />우리 저녁 식사를 6시쯤으로 변경</p>
+            </div>
+          </article>
+        </li>
+        <li className="nowTimelineItem">
+          <article className="nowCard">
+            <div className="nowCardHead">
+              <time className="nowDate" dateTime="2026-12-27">2026년 12월 27일쯤</time>
+            </div>
+            <div className="nowCardContent">
+              <p className="nowCardBody">아들 쪽쪽이 없이 수면</p>
+            </div>
+          </article>
+        </li>
+        <li className="nowTimelineItem">
+          <article className="nowCard">
+            <div className="nowCardHead">
+              <time className="nowDate" dateTime="2026-12-25">2026년 12월 25일쯤</time>
+            </div>
+            <div className="nowCardContent">
+              <p className="nowCardBody">아들이 소 울음소리 '음메~~'를 정확히 따라함</p>
+            </div>
+          </article>
+        </li>
+        <li className="nowTimelineItem">
+          <article className="nowCard">
+            <div className="nowCardHead">
+              <time className="nowDate" dateTime="2026-12-24">2026년 12월 24일</time>
+            </div>
+            <div className="nowCardContent">
+              <p className="nowCardBody">아내에게 맥미니 크리스마스 선물</p>
+            </div>
+          </article>
+        </li>
+        <li className="nowTimelineItem">
+          <article className="nowCard">
+            <div className="nowCardHead">
+              <time className="nowDate" dateTime="2026-12-19">2026년 12월 19일</time>
+            </div>
+            <div className="nowCardContent">
+              <p className="nowCardBody">돌잔치<br />위치: 코트야드 메리어트 수원 2층, 수원키친 · 룸 PDR 1<br />오후 6시</p>
+            </div>
+          </article>
+        </li>
+        <li className="nowTimelineItem">
+          <article className="nowCard">
+            <div className="nowCardHead">
+              <time className="nowDate" dateTime="2025-12-11">2025년 12월 11일</time>
+            </div>
+            <div className="nowCardContent">
+              <p className="nowCardBody">쌍둥이 남매 탄생</p>
+            </div>
+          </article>
+        </li>
+      </ol>
     </section>
   )
 }

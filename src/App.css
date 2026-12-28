@@ -746,6 +746,70 @@
   font-size: 12px;
 }
 
+.nowNavLink {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.nowNavLink:hover,
+.nowNavLink.active {
+  color: var(--color-text-clickable);
+}
+
+.nowPage {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+.nowPage > .title {
+  margin: 0 0 8px;
+}
+
+.nowTimeline {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nowTimelineItem {
+  position: relative;
+}
+
+.nowCard {
+  overflow: hidden;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--color-background-primary);
+}
+
+.nowCardHead {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px 10px;
+}
+
+.nowDate {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.nowCardContent {
+  padding: 4px 16px 16px;
+}
+
+.nowCardBody {
+  margin: 0;
+  color: rgb(68, 68, 68);
+  font-family: "Helvetica Neue", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
 .avatar {
   display: inline-flex;
   width: 40px;
