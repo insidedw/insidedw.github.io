@@ -13,12 +13,7 @@ function App() {
   const navigate = useNavigate()
   const pathLanguage = location.pathname.split('/')[1]
   const language = normalizeLanguage(pathLanguage === 'posts' ? undefined : pathLanguage)
-  const [isDark, setIsDark] = useState(() => {
-    const preference = window.localStorage.getItem('site-theme')
-    if (preference === 'dark') return true
-    if (preference === 'light') return false
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  })
+  const isDark = false
   const [localized, setLocalized] = useState<{ language: Language; text: LocalizedText } | null>(null)
 
   useEffect(() => {
@@ -28,19 +23,6 @@ function App() {
     })
     return () => { current = false }
   }, [language])
-
-  useEffect(() => {
-    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
-    const updateTheme = (event: MediaQueryListEvent) => {
-      if (window.localStorage.getItem('site-theme') === null) setIsDark(event.matches)
-    }
-    colorScheme.addEventListener('change', updateTheme)
-    return () => colorScheme.removeEventListener('change', updateTheme)
-  }, [])
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
-  }, [isDark])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -64,7 +46,7 @@ function App() {
   const text = localized.text
 
   return (
-      <div className="page" data-theme={isDark ? 'dark' : 'light'}>
+      <div className="page">
         <header className="header">
           <NavLink to={`/${language}`} style={{ color: 'inherit', textDecoration: 'none' }}><span className="brand">{text.siteName}</span></NavLink>
           <nav className="nav" aria-label={text.navPosts}>
@@ -72,19 +54,6 @@ function App() {
             <select id="language-select" className="languageSelect" value={language} aria-label="Language" onChange={(event) => switchLanguage(event.target.value as Language)}>
               {Object.entries(languageNames).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
             </select>
-            <button
-              className="themeToggle"
-              type="button"
-              aria-label={isDark ? text.enableLightTheme : text.enableDarkTheme}
-              title={isDark ? text.enableLightTheme : text.enableDarkTheme}
-              onClick={() => {
-                const nextTheme = !isDark
-                window.localStorage.setItem('site-theme', nextTheme ? 'dark' : 'light')
-                setIsDark(nextTheme)
-              }}
-            >
-              <span aria-hidden="true">{isDark ? '☀' : '☾'}</span>
-            </button>
           </nav>
         </header>
         <div className="layout">
