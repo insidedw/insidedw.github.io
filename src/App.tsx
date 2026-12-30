@@ -190,6 +190,16 @@ function NowPage({ text }: { text: LocalizedText }) {
         <li className="nowTimelineItem">
           <article className="nowCard">
             <div className="nowCardHead">
+              <time className="nowDate" dateTime="2026-12-29">2026년 12월 29일</time>
+            </div>
+            <div className="nowCardContent">
+              <p className="nowCardBody">요즘 루틴<br />6시 반 기상<br />8시까지 육아<br />8시부터 1시까지 오전 업무<br />1시부터 2시까지 점심 식사<br />2시부터 6시까지 오후 업무<br />6시부터 7시 반까지 육아<br />7시 반부터 집안일<br />11시~12시 취침</p>
+            </div>
+          </article>
+        </li>
+        <li className="nowTimelineItem">
+          <article className="nowCard">
+            <div className="nowCardHead">
               <time className="nowDate" dateTime="2026-12-28">2026년 12월 28일쯤</time>
             </div>
             <div className="nowCardContent">
