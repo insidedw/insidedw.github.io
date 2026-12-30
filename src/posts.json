@@ -44,5 +44,9 @@
   {
     "slug": "unit-test-scope-and-mocks",
     "date": "2026.12.27"
+  },
+  {
+    "slug": "react-ssr-hydration",
+    "date": "2026.12.30"
   }
 ]

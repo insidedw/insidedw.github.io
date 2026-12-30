@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
 import { articleTranslations, koreanArticles } from './article-translations'
 import { nginxArticle } from './nginx-article'
+import { ssrArticle } from './ssr-article'
 import { languageNames, loadMessages, normalizeLanguage, type Language, type LocalizedText } from './i18n'
 import posts from './posts.json'
 
@@ -92,6 +93,7 @@ function getPostTitle(post: BlogPost, text: LocalizedText, language: Language = 
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyTitle
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsTitle
   if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestTitle
+  if (post.slug === 'react-ssr-hydration') return text.ssrTitle
   return text.title
 }
 
@@ -106,6 +108,7 @@ function getPostSummary(post: BlogPost, text: LocalizedText, language: Language 
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategySummary
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsSummary
   if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestSummary
+  if (post.slug === 'react-ssr-hydration') return text.ssrSummary
   return text.summary
 }
 
@@ -120,6 +123,7 @@ function getPostDate(post: BlogPost, text: LocalizedText) {
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyDate
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsDate
   if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestDate
+  if (post.slug === 'react-ssr-hydration') return text.ssrDate
   return text.date
 }
 
@@ -130,6 +134,7 @@ function getPostCategory(post: BlogPost, text: LocalizedText, language: Language
   if (post.slug === 'optimistic-pessimistic-testing') return text.testingStrategyCategory
   if (post.slug === 'nginx-worker-connections-load-test') return text.nginxConnectionsCategory
   if (post.slug === 'unit-test-scope-and-mocks') return text.unitTestCategory
+  if (post.slug === 'react-ssr-hydration') return text.ssrCategory
   return text.category
 }
 
@@ -944,6 +949,8 @@ function PostPage({ post, isDark, language, text }: { post: BlogPost; isDark: bo
               <LocalizedArticleBody markdown={nginxArticle[language]} isDark={isDark} text={text} />
             ) : post.slug === 'unit-test-scope-and-mocks' ? (
               <LocalizedArticleBody markdown={language === 'ko' ? koreanArticles['unit-test-scope-and-mocks'] : articleTranslations.en['unit-test-scope-and-mocks']} isDark={isDark} text={text} />
+            ) : post.slug === 'react-ssr-hydration' ? (
+              <LocalizedArticleBody markdown={ssrArticle[language]} isDark={isDark} text={text} />
             ) : post.slug === 'json-parse-stringify' ? (
               <MigratedArticle isDark={isDark} text={text} />
             ) : <div className="body">
